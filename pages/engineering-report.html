@@ -1,0 +1,1113 @@
+<title>DOHDS Filter Engineering Report</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column for a technical paper; wide tables scroll inside themselves */
+:root { --bg:#f4f6f7; --fg:#17212b; --muted:#5a6670; --line:#c7d0d6; --panel:#ffffff; --accent:#13808c; --warn:#b8761f;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#10161b; --fg:#e2e8ed; --muted:#94a1ac; --line:#2b353e; --panel:#161e25; --accent:#43b9c6; --warn:#e3a650; color-scheme:dark } }
+:root[data-theme="dark"] { --bg:#10161b; --fg:#e2e8ed; --muted:#94a1ac; --line:#2b353e; --panel:#161e25; --accent:#43b9c6; --warn:#e3a650; color-scheme:dark }
+body { background:var(--bg); color:var(--fg); font-family:var(--font-body); font-size:16px; line-height:1.6; }
+main { max-width:860px; margin:0 auto; padding-block:40px 72px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size:clamp(28px,4.4vw,40px); line-height:1.15; font-weight:600; margin:0 0 .3em; text-wrap:balance; }
+h2 { font-size:22px; font-weight:600; margin:2.2em 0 .6em; padding-top:.8em; border-top:1px solid var(--line); text-wrap:balance; }
+h3 { font-size:17px; font-weight:600; margin:1.6em 0 .4em; }
+p, li { max-width:70ch; }
+a { color:var(--accent); }
+strong { font-weight:600; }
+code { font-family:var(--font-mono); font-size:.88em; background:var(--panel); border:1px solid var(--line); border-radius:3px; padding:0 4px; }
+blockquote { margin:1.2em 0; padding:12px 16px; border:1px solid var(--warn); border-radius:4px; background:var(--panel); }
+blockquote p { margin:0; }
+hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
+table { display:block; overflow-x:auto; border-collapse:collapse; margin:1em 0; font-size:14px; font-variant-numeric:tabular-nums; max-width:100%; }
+th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+@media print { main { max-width:none; padding:0 } table { display:table; font-size:11px } h2 { break-after:avoid } tr { break-inside:avoid } }
+th { font-weight:500; color:var(--muted); font-size:12.5px; letter-spacing:.03em; text-transform:uppercase; white-space:nowrap; }
+</style>
+<main>
+<h1 id="dohds-filter-engineering-design-and-manufacturing-report">DOHDS
+Filter: Engineering Design and Manufacturing Report</h1>
+<p>Doc no. DF-ER-001 · Rev A · 2026-12-06 · Designer: Kyle Miller · ©
+2026 Kyle Miller, licensed CC BY 4.0</p>
+<blockquote>
+<p><strong>Status: concept design.</strong> No hardware exists. §4–§9
+describe the design and manufacturing route <strong>if Phase 0
+passes</strong>. Values marked <em>(est.)</em> are engineering
+estimates. Values marked <em>(verify)</em> need vendor data or
+measurement. Calculations are in <code>tools/spec_calcs.py</code> and
+<code>tools/pore_spread.py</code>, with their outputs alongside.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Related document</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WHITEPAPER.md</code></td>
+<td>Non-specialist summary and the case for the work</td>
+</tr>
+<tr>
+<td><code>PHASE0.md</code></td>
+<td>Bench test plan, rig, checkpoints, budget</td>
+</tr>
+<tr>
+<td>Manufacturing guide v0.1 (1 Sep 2025, unpublished draft by the
+designer)</td>
+<td>Original guide. §10 lists what this report changes</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-scope">1. Scope</h2>
+<p>This report covers the membrane, its ceramic carrier (the "tile"),
+the cassette that holds tiles, and the tile's interface to a pod. It
+also covers the manufacturing route, quality plan, qualification and
+risks. It does not cover the plant: seabed structure, risers, lift
+pumps, shore systems.</p>
+<hr />
+<h2 id="2-requirements">2. Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Value</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R-01</td>
+<td>NaCl rejection, 32,000 mg/L, 55 bar, 5 °C</td>
+<td>≥ 99.5% (tile); ≥ 99.0% (Phase 0 disc)</td>
+<td>Matches commercial seawater RO</td>
+</tr>
+<tr>
+<td>R-02</td>
+<td>Water permeance at 5 °C</td>
+<td>≥ 3 L m⁻² h⁻¹ bar⁻¹ target; ≥ 1.5 minimum</td>
+<td>Pod count (§8)</td>
+</tr>
+<tr>
+<td>R-03</td>
+<td>Operating pressure across membrane</td>
+<td>55 bar</td>
+<td>Energy vs output trade (§8)</td>
+</tr>
+<tr>
+<td>R-04</td>
+<td>Maximum / proof pressure</td>
+<td>70 bar / 105 bar</td>
+<td>Inside vented to 0 at 685 m; 1.5× proof</td>
+</tr>
+<tr>
+<td>R-05</td>
+<td>Pressure cycles</td>
+<td>≥ 10,000 (0 ↔︎ 70 bar)</td>
+<td>Deploy/retrieve plus pump trips over life <em>(est.)</em></td>
+</tr>
+<tr>
+<td>R-06</td>
+<td>Temperature</td>
+<td>2–8 °C in service; −5 to 40 °C storage and deck</td>
+<td>Deep water; topside handling</td>
+</tr>
+<tr>
+<td>R-07</td>
+<td>Cleaning chemistry</td>
+<td>pH 3–10, no free chlorine</td>
+<td>Alumina dissolves at high pH; chlorine oxidizes carbon
+<em>(verify)</em></td>
+</tr>
+<tr>
+<td>R-08</td>
+<td>Wetted materials on the permeate side</td>
+<td>No copper. Alumina, carbon, Ti, 2507, EPDM, PTFE, PEEK only</td>
+<td>Potable water; galvanic isolation</td>
+</tr>
+<tr>
+<td>R-09</td>
+<td>Service</td>
+<td>All tile service topside; tiles swap out individually</td>
+<td>Design requirement: all maintenance topside</td>
+</tr>
+<tr>
+<td>R-10</td>
+<td>Service interval</td>
+<td>≥ 2 years between tile changes <em>(target)</em></td>
+<td>Offshore vessel cost</td>
+</tr>
+<tr>
+<td>R-11</td>
+<td>Bypass leakage (seals, edges)</td>
+<td>Below the level that drops system rejection 0.1 points</td>
+<td>R-01</td>
+</tr>
+<tr>
+<td>R-12</td>
+<td>Particle shedding into permeate</td>
+<td>None detectable (TOC/turbidity)</td>
+<td>Potable water</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-design-basis">3. Design basis</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Depth</td>
+<td>685 m → 68.9 bar outside</td>
+<td>1,025 kg/m³</td>
+</tr>
+<tr>
+<td>Seawater osmotic pressure</td>
+<td>about 27 bar</td>
+<td>35 g/L</td>
+</tr>
+<tr>
+<td>Salt buildup factor at the face</td>
+<td>1.15 with sweep or spin</td>
+<td>1.3–1.5 without <em>(est.)</em></td>
+</tr>
+<tr>
+<td>Net driving pressure at 55 bar</td>
+<td>55 − 27 × 1.15 ≈ 24 bar</td>
+<td></td>
+</tr>
+<tr>
+<td>Viscosity at 5 °C</td>
+<td>1.52 mPa·s (permeance × 0.66 vs 25 °C)</td>
+<td></td>
+</tr>
+<tr>
+<td>Ideal lift energy</td>
+<td>(ΔP − 1.7 bar) / 36 kWh/m³ → 1.48 at 55 bar</td>
+<td>1.7 bar comes from the seawater/fresh water density difference</td>
+</tr>
+<tr>
+<td>Hydrated ion diameters</td>
+<td>Na⁺ ≈ 0.72 nm, Cl⁻ ≈ 0.66 nm; water ≈ 0.28 nm</td>
+<td>Literature values</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-membrane-design">4. Membrane design</h2>
+<h3 id="41-rejection-mechanism">4.1 Rejection mechanism</h3>
+<p>Rejection is designed to be <strong>by size</strong>: a 0.7–0.8 nm
+pore mouth. Charge-based exclusion from carboxyl groups at the pore rims
+works in dilute salt but declines as salt concentration rises
+(Fornasiero 2008). So it is treated as a bonus, not as part of the
+design.</p>
+<h3 id="42-pore-spread-requirement">4.2 Pore-spread requirement</h3>
+<p>Every conformal coating subtracts the same thickness from every pore,
+so it keeps the absolute spread. Flow per pore goes roughly as d⁴, so
+the largest pores carry an outsized share of the water and of the salt
+leakage. <code>tools/pore_spread.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Final mean</th>
+<th>Final spread (1 sd)</th>
+<th>Rejection (model)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.8 nm</td>
+<td>0.20 nm</td>
+<td>84%</td>
+</tr>
+<tr>
+<td>0.8 nm</td>
+<td>0.10 nm</td>
+<td>97%</td>
+</tr>
+<tr>
+<td>0.8 nm</td>
+<td><strong>0.07 nm</strong></td>
+<td><strong>99.3%</strong></td>
+</tr>
+<tr>
+<td>0.7 nm</td>
+<td>0.10 nm</td>
+<td>99.6%</td>
+</tr>
+</tbody>
+</table>
+<p>Uniform coating alone, starting from the best commercial AAO (3 ± 0.3
+nm), tops out at about 79%. <strong>Design rule DR-1: the last narrowing
+step must reduce the spread, not just the mean.</strong></p>
+<h3 id="43-thickness-budget-per-pore-wall-5-nm-start">4.3 Thickness
+budget per pore wall (5 nm start)</h3>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Pore diameter</th>
+<th>Per wall</th>
+<th>Comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ALD Al₂O₃</td>
+<td>5.0 → 2.5 nm</td>
+<td>1.25 nm</td>
+<td>About 11 cycles at about 0.11 nm per cycle</td>
+</tr>
+<tr>
+<td>Carbon CVD</td>
+<td>2.5 → 1.5 nm</td>
+<td>0.50 nm</td>
+<td><strong>Only about 1–2 graphene-like layers.</strong> Wall quality
+depends on nucleation, not growth time</td>
+</tr>
+<tr>
+<td>Self-sizing finish</td>
+<td>1.5 → 0.75 nm, mouth only</td>
+<td>0.38 nm</td>
+<td>0.5–2 µm deep at the feed face</td>
+</tr>
+</tbody>
+</table>
+<p>DR-2: the carbon step is an ultra-thin coating, not "growing
+nanotubes". Its control knobs are precursor dose and temperature,
+monitored by gas permeance after each run. Run time is not the
+control.</p>
+<h3 id="44-self-sizing-finish-candidates">4.4 Self-sizing finish:
+candidates</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Mechanism</th>
+<th>Prior art</th>
+<th>Phase 0 test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1 Counter-diffusion</td>
+<td>Precursor (e.g. TMA or TEOS) enters from the feed side, oxidant
+(H₂O/O₃) from the permeate side, and they react where they meet.
+Deposition stops when that pore closes</td>
+<td>Gas-separation silica on porous supports</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>F2 Flow-through</td>
+<td>Dilute reactive vapor or solution forced through under ΔP. The
+fastest-flowing (largest) pores receive the most deposit</td>
+<td>Defect healing in zeolite membranes (largest defects shrink
+first)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>F3 Fixed-size plugs</td>
+<td>Seal mouths with species of set diameter (e.g. short sub-nm CNTs,
+molecular cages)</td>
+<td>CNT porins; mouth-selective hybrid silica (defects to &lt; 1.3
+nm)</td>
+<td>Later, if F1 and F2 fail</td>
+</tr>
+</tbody>
+</table>
+<h3 id="45-membrane-specification">4.5 Membrane specification</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AAO</td>
+<td>50 µm, ordered, 2–5 nm start (Phase 0 winner). Custom two-step
+anodized for production</td>
+</tr>
+<tr>
+<td>ALD</td>
+<td>Al₂O₃ (TMA/H₂O), 150–250 °C, long exposures (minutes) for 50 µm deep
+pores</td>
+</tr>
+<tr>
+<td>Carbon</td>
+<td>≤ 600 °C, Ar/H₂ + C₃H₆ or C₂H₂, dose-limited</td>
+</tr>
+<tr>
+<td>Finish</td>
+<td>F1 or F2, recipe from Phase 0</td>
+</tr>
+<tr>
+<td>Rim treatment</td>
+<td>Mild oxidation, ≤ 350 °C. Optional</td>
+</tr>
+<tr>
+<td>Final mouth</td>
+<td>0.7–0.8 nm, spread ≤ 0.07 nm</td>
+</tr>
+<tr>
+<td>Permeance, rejection</td>
+<td>Per R-01 and R-02</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-ceramic-carrier-design">5. Ceramic carrier design</h2>
+<h3 id="51-stack">5.1 Stack</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Layer</th>
+<th>Material</th>
+<th>Thickness</th>
+<th>Property targets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Selective membrane</td>
+<td>Carbon-lined AAO</td>
+<td>50 µm</td>
+<td>Compression only</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Seat layer</td>
+<td>α-Al₂O₃, 0.1–0.2 µm pores</td>
+<td>20–40 µm</td>
+<td>Ra ≤ 0.2 µm</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Support plate</td>
+<td>99.5% α-Al₂O₃, 35–40% porosity, 1–3 µm pores</td>
+<td>2.0 mm</td>
+<td>Flexural ≥ 40 MPa <em>(verify)</em></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Ribs</td>
+<td>Dense 99.5% Al₂O₃</td>
+<td>1.0–1.2 mm wide, 4 mm pitch, 6–10 mm deep</td>
+<td>Flexural ≥ 300 MPa, E ≈ 370 GPa, CTE ≈ 8 ppm/K (typical)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Frame</td>
+<td>Dense 99.5% Al₂O₃</td>
+<td>4 mm land</td>
+<td>Land flatness ≤ 20 µm, Ra ≤ 0.8 µm</td>
+</tr>
+</tbody>
+</table>
+<p>Layers 3–5 are co-fired as one part (graded: dense frame and ribs,
+porous field). Layer 2 is slip-coated and fired after that.</p>
+<h3 id="52-structural-checks-clamped-plate-edge-stress-σ--3pa²4t²">5.2
+Structural checks (clamped plate, edge stress σ = 3pa²/4t²)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Result</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AAO 100 µm spanning 4 mm (v0.1 guide) at 55 bar</td>
+<td>1,650 MPa</td>
+<td><strong>Fails.</strong> AAO must be continuously supported</td>
+</tr>
+<tr>
+<td>AAO spanning 1 mm</td>
+<td>103 MPa</td>
+<td>Fails / marginal</td>
+</tr>
+<tr>
+<td>AAO over 3 µm support pores at 70 bar</td>
+<td>&lt; 0.01 MPa</td>
+<td>OK</td>
+</tr>
+<tr>
+<td>Support plate 2 mm over 4 mm rib pitch, 55 / 70 bar</td>
+<td>4.1 / 5.2 MPa</td>
+<td>OK, factor of safety about 8 at 70 bar vs 40 MPa</td>
+</tr>
+<tr>
+<td>Support plate 1.5 mm, 70 bar</td>
+<td>9.3 MPa</td>
+<td>OK, factor of safety about 4. Fallback if weight matters</td>
+</tr>
+</tbody>
+</table>
+<p>Rib and frame loads are in compression and are far below
+dense-alumina strength.</p>
+<h3 id="53-hydraulic-checks-darcy-5-c">5.3 Hydraulic checks (Darcy, 5
+°C)</h3>
+<table>
+<thead>
+<tr>
+<th>Flux</th>
+<th>Seat layer ΔP</th>
+<th>Support ΔP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>47 L m⁻² h⁻¹ (3 LMH/bar case)</td>
+<td>0.07 bar</td>
+<td>0.03 bar</td>
+</tr>
+<tr>
+<td>158 L m⁻² h⁻¹ (10 LMH/bar case)</td>
+<td>0.24 bar</td>
+<td>0.09 bar</td>
+</tr>
+</tbody>
+</table>
+<p>Carrier losses stay under 1% of the 55 bar across the membrane, even
+in the high-permeance case. Rib channel losses are smaller still.</p>
+<h3 id="54-thermal-and-process-temperature-limits">5.4 Thermal and
+process-temperature limits</h3>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AAO crystallization</td>
+<td>Reported around 800–900 °C; risk of shrinkage and cracking</td>
+<td>Nothing above about 750 °C once AAO is on the tile</td>
+</tr>
+<tr>
+<td>AAO toughness</td>
+<td>Reported to drop sharply after heat treatment</td>
+<td>Minimize thermal history; test toughness after each heat step</td>
+</tr>
+<tr>
+<td>Carbon in air</td>
+<td>Oxidizes above about 400 °C</td>
+<td>After step 6 (§6), nothing above 350 °C in air. No on-deck reglazing
+of tiles</td>
+</tr>
+<tr>
+<td>Cu₂O under H₂ at CVD temperatures</td>
+<td>Reduces to Cu metal</td>
+<td>No copper on the tile</td>
+</tr>
+<tr>
+<td>Edge seal</td>
+<td>Must outlast the CVD step</td>
+<td>Frit fired at about 700 °C, or a clamped graphite gasket (§5.5)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="55-edge-seal-decision-open">5.5 Edge seal decision (open)</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Process</th>
+<th>For</th>
+<th>Against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-a Frit</td>
+<td>Glass-ceramic softening 680–720 °C, fired about 700 °C, CVD ≤ 600
+°C</td>
+<td>Permanent, inorganic, no creep</td>
+<td>Narrow temperature window; CTE match to AAO unknown</td>
+</tr>
+<tr>
+<td>S-b Clamp + graphite gasket</td>
+<td>Flexible graphite foil on the frame land, clamped through the
+frame</td>
+<td>No heat; tile can be rebuilt</td>
+<td>Creep of the gasket over years; clamp hardware per tile</td>
+</tr>
+<tr>
+<td>S-c Pre-annealed AAO + higher-temperature frit</td>
+<td>AAO stabilized first</td>
+<td>Widest process window</td>
+<td>Toughness loss <em>(verify)</em></td>
+</tr>
+</tbody>
+</table>
+<p>Default: S-a, with S-b as the qualified fallback. Decide at the end
+of Phase 1 from cycle and leak tests.</p>
+<h3 id="56-copper-antifouling">5.6 Copper antifouling</h3>
+<p>Not on the tile. Cu₂O glass-ceramic glaze goes on separate guard
+parts: the pod body, cassette guards, and disc rims in layout B. Target
+release is 7–10 µg Cu/cm²/day, which stopped macrofouling in Atlantic
+and North Sea panel tests. Measure release per ISO 15181. The guards are
+reglazed on deck, away from tiles.</p>
+<hr />
+<h2 id="6-manufacturing-route">6. Manufacturing route</h2>
+<h3 id="61-process-flow-per-tile">6.1 Process flow (per tile)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Operation</th>
+<th>Equipment</th>
+<th>Key parameters</th>
+<th>In-process check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Form green body (graded dense/porous)</td>
+<td>Tape cast + laminate, or ceramic 3D print (DLP) for ribs</td>
+<td>Pore former sized for 1–3 µm pores</td>
+<td>Green density, dimensions</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Co-fire</td>
+<td>Box/tunnel kiln, air</td>
+<td>1,450–1,650 °C per feedstock</td>
+<td>Shrinkage, warp ≤ 0.1 mm, porosity (Archimedes on witness)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Lap frame land</td>
+<td>Lapping machine</td>
+<td>Flatness ≤ 20 µm, Ra ≤ 0.8 µm</td>
+<td>Flatness gauge</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Seat layer</td>
+<td>Slip coat + fire, about 1,200 °C <em>(est.)</em></td>
+<td>20–40 µm</td>
+<td>Bubble point of support + seat</td>
+</tr>
+<tr>
+<td>5</td>
+<td>AAO make (production)</td>
+<td>Anodizing line: electropolish, 1st anodize, strip, 2nd anodize,
+detach, open barrier layer</td>
+<td>Oxalic 40 V for about 40 nm pitch, or the grade chosen for small
+pores</td>
+<td>SEM sample per batch; pore statistics from image analysis</td>
+</tr>
+<tr>
+<td>6</td>
+<td>AAO cut and place</td>
+<td>Laser cut, vacuum pick-and-place</td>
+<td>Cut 1 mm oversize onto the frame land</td>
+<td>Visual, cracks</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Edge seal</td>
+<td>S-a: screen-print frit, fire about 700 °C. S-b: gasket + clamp</td>
+<td></td>
+<td>He leak at the edge</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Gas test G-1</td>
+<td>Pressure-decay jig</td>
+<td>He, N₂</td>
+<td>Baseline permeance per tile</td>
+</tr>
+<tr>
+<td>9</td>
+<td>ALD</td>
+<td>Batch ALD (large chamber, tiles racked)</td>
+<td>About 11 cycles, long exposures</td>
+<td>Witness-coupon ellipsometry; gas test</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Carbon CVD</td>
+<td>Tube or belt furnace, inert, ≤ 600 °C</td>
+<td>Dose-limited</td>
+<td>Gas test; Raman on witness</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Self-sizing finish</td>
+<td>Two-zone counter-diffusion fixture (F1) or flow-through rig
+(F2)</td>
+<td>Phase 0 recipe</td>
+<td>Gas test: SF₆ blocked, He/N₂ above Knudsen</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Rim treatment</td>
+<td>Ozone or H₂O₂, ≤ 350 °C</td>
+<td>Optional</td>
+<td></td>
+</tr>
+<tr>
+<td>13</td>
+<td>Acceptance test</td>
+<td>Hydraulic test bench, 32 g/L NaCl, 55 bar, chilled</td>
+<td>R-01, R-02</td>
+<td>Pass/fail; data to the tile serial number</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Cassette assembly</td>
+<td>Clean bench</td>
+<td>O-rings, PTFE backups, PEEK isolators</td>
+<td>Cassette leak test at 70 bar</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-batch-sizing-for-ald-est">6.2 Batch sizing for ALD
+<em>(est.)</em></h3>
+<ul>
+<li><strong>Cycle time:</strong> each cycle needs long precursor
+exposures to reach 50 µm deep pores, about 2 minutes per half-cycle at 1
+Torr for 10 nm pores and rising as the pores close. With purges, that's
+about 5–10 minutes per cycle, so 11 cycles take about 1–2 hours per
+batch.</li>
+<li><strong>Batch size:</strong> a batch reactor holding about 1,000
+tiles of 47 × 70 mm would produce about 10,000 tiles per day per
+reactor.</li>
+</ul>
+<h3 id="63-scale">6.3 Scale</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Layout A</th>
+<th>Layout B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tiles per pod</td>
+<td>480</td>
+<td>about 4,200</td>
+</tr>
+<tr>
+<td>Tiles for 10,800 pods</td>
+<td>5.2 M</td>
+<td>45 M</td>
+</tr>
+<tr>
+<td>Tiles per day over a 3-year build</td>
+<td>about 4,700</td>
+<td>about 41,000</td>
+</tr>
+<tr>
+<td>ALD reactors (about 10,000 tiles/day each)</td>
+<td>1</td>
+<td>4–5</td>
+</tr>
+<tr>
+<td>AAO area made</td>
+<td>about 12,600 m² active</td>
+<td>about 178,000 m² active</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cost drivers, in likely order:</strong> AAO production
+(anodizing area and the electricity it uses), ceramic forming and
+firing, finish-step throughput, then acceptance testing. A credible cost
+per m² needs Phase 1 yield data; none is given here.</p>
+<h3 id="64-yield">6.4 Yield</h3>
+<p>Tile yield drives cost and is set by cracks (AAO), edge leaks, and
+finish-step spread. Phase 1 targets <em>(est.)</em>: ≥ 80% through step
+13, rising to ≥ 95% in production. Failed tiles are scrapped before the
+cassette step (§7.2).</p>
+<hr />
+<h2 id="7-quality-plan">7. Quality plan</h2>
+<h3 id="71-control-points">7.1 Control points</h3>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Measurement</th>
+<th>Frequency</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ceramic</td>
+<td>Porosity, flexural strength (witness bars, 4-point bend)</td>
+<td>Per kiln load</td>
+<td>≥ 40 MPa support, ≥ 300 MPa dense <em>(verify)</em></td>
+</tr>
+<tr>
+<td>Ceramic</td>
+<td>Bubble point, support + seat</td>
+<td>100%</td>
+<td>Set from first articles</td>
+</tr>
+<tr>
+<td>AAO</td>
+<td>Pore-size distribution (SEM image analysis)</td>
+<td>Per anodize batch</td>
+<td>sd/mean ≤ 10%</td>
+</tr>
+<tr>
+<td>Post-seal</td>
+<td>He leak at the edge</td>
+<td>100%</td>
+<td>Set from first articles</td>
+</tr>
+<tr>
+<td>After each coating step</td>
+<td>Gas permeance He/N₂/SF₆</td>
+<td>100%</td>
+<td>Trend vs recipe window; reject outliers</td>
+</tr>
+<tr>
+<td>Finish</td>
+<td>Neutral-solute rejection (raffinose, sucrose, glucose)</td>
+<td>Sample per batch</td>
+<td>Pore-size cut-off on target</td>
+</tr>
+<tr>
+<td>Final</td>
+<td>NaCl rejection and permeance at 55 bar, 5 °C</td>
+<td>100%</td>
+<td>R-01, R-02</td>
+</tr>
+<tr>
+<td>Final</td>
+<td>Particle shedding (TOC, turbidity of first permeate)</td>
+<td>Sample</td>
+<td>R-12</td>
+</tr>
+</tbody>
+</table>
+<h3 id="72-traceability">7.2 Traceability</h3>
+<p>Each tile gets a laser-marked serial number on the frame. Records
+link to: ceramic kiln load, AAO batch, seal batch, ALD run, CVD run,
+finish run, and acceptance data. Statistical process control charts are
+kept on gas permeance after each step, which is the earliest predictor
+of final rejection.</p>
+<hr />
+<h2 id="8-integration-and-performance">8. Integration and
+performance</h2>
+<h3 id="81-pod-layouts">8.1 Pod layouts</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>A: outer wall</th>
+<th>B: disc stack</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Geometry</td>
+<td>24-sided prism, 20 rows of 47 × 70 mm tiles</td>
+<td>174 discs, 300 mm OD, 4 mm thick, 4 mm gap, on a hollow shaft</td>
+</tr>
+<tr>
+<td>Active area</td>
+<td>1.16 m²</td>
+<td>16.5 m²</td>
+</tr>
+<tr>
+<td>Sweep</td>
+<td>Pod spin about 50 rpm, or close-gap blade</td>
+<td>Stack spin 60–120 rpm</td>
+</tr>
+<tr>
+<td>Drive</td>
+<td>Open-loop seawater-hydraulic motor per pod</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>Permeate exit</td>
+<td>Quick-lock spigot (v0.1 Appendix E)</td>
+<td>Hollow shaft + rotary seal + spigot</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-output-5-c-salt-buildup-factor-115">8.2 Output (5 °C, salt
+buildup factor 1.15)</h3>
+<table>
+<thead>
+<tr>
+<th>Permeance</th>
+<th>ΔP</th>
+<th>A: m³/day/pod</th>
+<th>B: m³/day/pod</th>
+<th>Ideal lift energy, kWh/m³</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.5</td>
+<td>55 bar</td>
+<td>0.66</td>
+<td>9.4</td>
+<td>1.48</td>
+</tr>
+<tr>
+<td>3</td>
+<td>45 bar</td>
+<td>0.77</td>
+<td>10.9</td>
+<td>1.20</td>
+</tr>
+<tr>
+<td>3</td>
+<td>55 bar</td>
+<td>1.32</td>
+<td>18.8</td>
+<td>1.48</td>
+</tr>
+<tr>
+<td>3</td>
+<td>67 bar</td>
+<td>1.98</td>
+<td>28.1</td>
+<td>1.81</td>
+</tr>
+<tr>
+<td>10</td>
+<td>55 bar</td>
+<td>4.40</td>
+<td>62.5</td>
+<td>1.48</td>
+</tr>
+</tbody>
+</table>
+<p>B values are A × 14.2 (area ratio). Spin power for B with 10,800
+pods: 0.3 MW at 60 rpm, 1.9 MW at 120 rpm, against about 15.6 MW of lift
+power at 54 MGD.</p>
+<hr />
+<h2 id="9-qualification">9. Qualification</h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Test</th>
+<th>Pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q0 Disc (Phase 0)</td>
+<td>Per <code>PHASE0.md</code> checkpoints G0–G4</td>
+<td>≥ 99.0%, ≥ 1.5 LMH/bar, worst of 3</td>
+</tr>
+<tr>
+<td>Q1 Tile</td>
+<td>Acceptance test, 105 bar proof, 10,000 cycles 0↔︎70 bar</td>
+<td>≥ 99.5%; drift &lt; 0.2 points; no cracks (dye + SEM on
+samples)</td>
+</tr>
+<tr>
+<td>Q1 Tile</td>
+<td>1,000 h at 55 bar, 5 °C, real seawater</td>
+<td>Fouling trend; cleaning recovery ≥ 90%</td>
+</tr>
+<tr>
+<td>Q1 Tile</td>
+<td>6-month soak in seawater; cleaning-chemical exposure at pH 3 and
+10</td>
+<td>Al and Cu leach within limits; permeance and rejection hold</td>
+</tr>
+<tr>
+<td>Q2 Cassette</td>
+<td>70 bar leak, dye-tracer bypass, rotation (B)</td>
+<td>No detectable bypass</td>
+</tr>
+<tr>
+<td>Q3 Pod in tank</td>
+<td>69 bar outside, chilled, 1,000 h</td>
+<td>Output within 15% of §8.2; salt buildup factor ≤ 1.15</td>
+</tr>
+<tr>
+<td>Q4 Pod at sea</td>
+<td>Test frame at depth, 6 months</td>
+<td>Rejection, fouling, guard copper release, retrieval and service
+cycle</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="10-changes-from-the-2025-v01-guide">10. Changes from the 2025
+v0.1 guide</h2>
+<table>
+<thead>
+<tr>
+<th>v0.1</th>
+<th>This report</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single 318 mm tile window per pod</td>
+<td>Full pod face (A) or disc stack (B)</td>
+<td>v0.1 area was about 1,000× too small</td>
+</tr>
+<tr>
+<td>Cu₂O glaze over the seawater face of the tile</td>
+<td>Glaze on guard parts only</td>
+<td>A glaze is non-porous; firing conflicts with the carbon steps; H₂
+reduces Cu₂O</td>
+</tr>
+<tr>
+<td>AAO on posts 4–5 mm apart</td>
+<td>AAO on a continuous porous support over 4 mm ribs</td>
+<td>Stress would be 1,650 MPa vs about 5 MPa</td>
+</tr>
+<tr>
+<td>Frit 450–520 °C, CVD 650–800 °C</td>
+<td>Frit about 700 °C or graphite clamp, CVD ≤ 600 °C</td>
+<td>Old order melts the seal; AAO crystallization limit</td>
+</tr>
+<tr>
+<td>CNT growth by catalyst inside 10–300 nm pores (Route A)</td>
+<td>ALD + thin carbon lining + self-sizing finish</td>
+<td>Catalyst-grown tubes leave gaps around them; the spread rule needs a
+sizing step</td>
+</tr>
+<tr>
+<td>70 bar acceptance</td>
+<td>55 bar operating, 70 max, 105 proof</td>
+<td>Operating point set by the energy trade-off</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="11-risk-register">11. Risk register</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Failure mode</th>
+<th>Effect</th>
+<th>Cause</th>
+<th>Detection</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Pore spread too wide</td>
+<td>Low rejection</td>
+<td>Finish not self-sizing enough</td>
+<td>Gas test, neutral solutes</td>
+<td>F1/F2/F3 options; stop rules in Phase 0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Cracked AAO</td>
+<td>Salt bypass</td>
+<td>Handling, thermal stress, pressure cycling</td>
+<td>He leak, rejection drop</td>
+<td>Continuous support; compression-only loading; thermal-budget
+limits</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Edge-seal leak</td>
+<td>Salt bypass</td>
+<td>Frit CTE mismatch, gasket creep</td>
+<td>He leak, dye tracer</td>
+<td>S-a/S-b qualification; 100% leak test</td>
+</tr>
+<tr>
+<td>4</td>
+<td>AAO hydration or dissolution</td>
+<td>Pore closure or opening over months</td>
+<td>Water attack on alumina</td>
+<td>Permeance trend, Al in permeate</td>
+<td>Carbon lining; pH limits; Q1 soak</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Carbon oxidation</td>
+<td>Pore growth, rejection loss</td>
+<td>Chlorine, ozone, deck heating</td>
+<td>Rejection trend</td>
+<td>No chlorine; no heat on tiles topside</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Biofouling on the face</td>
+<td>Flux loss</td>
+<td>No copper on the active face</td>
+<td>Flux trend</td>
+<td>Spin or sweep; guard copper; topside cleaning</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Low permeance</td>
+<td>More pods per MGD</td>
+<td>Disordered carbon walls</td>
+<td>Q0 data</td>
+<td>Accept as a durable membrane; resize the plant</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Rotary seal leak (B)</td>
+<td>Seawater into permeate</td>
+<td>Wear at depth</td>
+<td>Conductivity of each pod's outlet</td>
+<td>Double seal with a monitored cavity; A as fallback</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Tile yield</td>
+<td>Cost</td>
+<td>Any of the above</td>
+<td>Process control</td>
+<td>Gas tests after every step to reject early</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="12-open-decisions">12. Open decisions</h2>
+<ol type="1">
+<li>Layout A or B for the first pilot pod. Recommendation: build A first
+for simplicity, design toward B for production.</li>
+<li>Edge seal S-a vs S-b. Decide at the end of Phase 1.</li>
+<li>Make or buy AAO for Phase 1 tiles. Depends on whether any commercial
+grade meets sd/mean ≤ 10% at ≤ 5 nm.</li>
+<li>Facility partner for ALD and CVD.</li>
+<li>IP: file a provisional patent application before detailed disclosure
+to partners, if the route is to be patented.</li>
+</ol>
+<hr />
+<h2 id="references">References</h2>
+<p>Elam et al., <em>Chem. Mater.</em> 15, 3507 (2003) and <em>J.
+Nanomater.</em> (2006) · Holt et al., <em>Science</em> 312, 1034 (2006)
+· Fornasiero et al., <em>PNAS</em> 105, 17250 (2008) · Tunuguntla et
+al., <em>Science</em> 357, 792 (2017) · <em>Beilstein J.
+Nanotechnol.</em> 8, 561 (2017) · <em>Nat. Commun.</em> (2023), ceramic
+thin-film composite sub-nm sieving · <em>Membranes</em> 10, 273 (2020) ·
+<em>Materials</em> 11, 74 (2018) · Counter-diffusion CVD,
+<em>Membranes</em> 12, 102 (2022) · Copper release thresholds,
+Chalmers/DTU; ISO 15181 · ASTM D4194-23 · Sterlitech HP4750 data. Full
+links are in <code>PHASE0.md</code>.</p>
+</main>

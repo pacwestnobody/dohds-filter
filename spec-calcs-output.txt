@@ -1,0 +1,49 @@
+Outside pressure at 685 m: 68.9 bar
+
+-- Why AAO cannot span the v0.1 lattice (100 um AAO, 55 bar) --
+  post pitch 4.0 mm -> AAO edge stress     1650 MPa
+  post pitch 2.0 mm -> AAO edge stress      412 MPa
+  post pitch 1.0 mm -> AAO edge stress      103 MPa
+  post pitch 0.5 mm -> AAO edge stress       26 MPa
+
+-- Porous alumina support plate (spans lattice, carries AAO) at 55 bar, 70 bar test --
+  t=1.5 mm, 4 mm pitch ->   7.3 MPa (55 bar),   9.3 MPa (70 bar)
+  t=2.0 mm, 4 mm pitch ->   4.1 MPa (55 bar),   5.2 MPa (70 bar)
+  t=3.0 mm, 4 mm pitch ->   1.8 MPa (55 bar),   2.3 MPa (70 bar)
+
+-- AAO over support pores (support pore ~3 um, AAO 50 um) --
+  0.00 MPa
+
+-- Pod face: 24 facets x 20 rows, facet 47.1 mm wide, tile 47x70 mm
+  tiles/pod 480, active 1.164 m2/pod (bare cylinder would be 1.72 m2)
+
+-- Output per pod and pods needed, 5 C water --
+  permeance  dP_membrane  NDP   flux    m3/day/pod  pods for 22 MGD  pods for 100 MGD  lift kWh/m3 (ideal)
+    1.5       45 bar    14.0    13.8      0.38       220,791        983,916      1.20
+    1.5       55 bar    24.0    23.6      0.66       128,602        573,095      1.48
+    1.5       67 bar    36.0    35.5      0.99        85,675        381,798      1.81
+    3.0       45 bar    14.0    27.5      0.77       110,395        491,958      1.20
+    3.0       55 bar    24.0    47.3      1.32        64,301        286,547      1.48
+    3.0       67 bar    36.0    71.0      1.98        42,838        190,899      1.81
+   10.0       45 bar    14.0    91.8      2.56        33,119        147,587      1.20
+   10.0       55 bar    24.0   157.6      4.40        19,290         85,964      1.48
+   10.0       67 bar    36.0   236.5      6.61        12,851         57,270      1.81
+   20.0       45 bar    14.0   183.6      5.13        16,559         73,794      1.20
+   20.0       55 bar    24.0   315.1      8.81         9,645         42,982      1.48
+   20.0       67 bar    36.0   473.0     13.22         6,426         28,635      1.81
+
+-- Option B: rotating ceramic disc stack (same pod envelope) --
+  174 discs, 0.095 m2 active each, 16.5 m2/pod (14x the outer-face design)
+  60 rpm: tip 0.94 m/s, ~0.14 W/disc, ~25 W/pod, ~0.27 MW for 10,800 pods
+  120 rpm: tip 1.88 m/s, ~0.99 W/disc, ~173 W/pod, ~1.87 MW for 10,800 pods
+  3 LMH/bar at 55 bar: 18.8 m3/day/pod; 10,800 pods = 54 MGD; lift ~15.6 MW
+  10 LMH/bar at 55 bar: 62.5 m3/day/pod; 10,800 pods = 178 MGD; lift ~52.0 MW
+
+-- Permeate pressure drop through the ceramic (Darcy, 5 C) --
+  flux   47.3 LMH: seat layer 0.073 bar, support plate 0.026 bar
+  flux  157.6 LMH: seat layer 0.243 bar, support plate 0.086 bar
+
+-- Thickness per pore wall, 5 nm start --
+  ALD: 5.0 -> 2.5 nm = 1.25 nm per wall, ~11 ALD cycles
+  carbon: 2.5 -> 1.5 nm = 0.50 nm per wall
+  finish (mouth only): 1.5 -> 0.75 nm = 0.38 nm per wall

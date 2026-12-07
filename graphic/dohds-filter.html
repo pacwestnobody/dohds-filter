@@ -1,0 +1,354 @@
+<title>DOHDS Filter Concept</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column of engineering figures, each with a numbered key or comparison table beside or below it */
+:root {
+  --bg: #f4f6f7; --fg: #17212b; --muted: #5a6670; --line: #c7d0d6; --panel: #ffffff;
+  --sea: #13808c; --fresh: #2c5fd6; --ald: #b8761f; --ceramic: #d9dfe4; --ceramic-dk: #a9b4bd; --metal: #8a96a0;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10161b; --fg: #e2e8ed; --muted: #94a1ac; --line: #2b353e; --panel: #161e25;
+  --sea: #43b9c6; --fresh: #7ea4ff; --ald: #e3a650; --ceramic: #2c363f; --ceramic-dk: #4a5660; --metal: #6d7a85;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10161b; --fg: #e2e8ed; --muted: #94a1ac; --line: #2b353e; --panel: #161e25;
+  --sea: #43b9c6; --fresh: #7ea4ff; --ald: #e3a650; --ceramic: #2c363f; --ceramic-dk: #4a5660; --metal: #6d7a85;
+  color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 40px; }
+header { display: grid; gap: 10px; }
+.tag { justify-self: start; font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--ald); border: 1px solid var(--ald); border-radius: 3px; padding: 2px 8px; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; margin: 0; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 19px; margin: 0; font-weight: 600; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+section { display: grid; gap: 14px; }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 12px; }
+.scroll { overflow-x: auto; }
+svg { display: block; width: 100%; height: auto; min-width: 560px; color: var(--fg); font-family: var(--font-mono); }
+@media print { section { break-inside: avoid } figure { break-inside: avoid } svg { min-width: 0 } }
+figcaption { color: var(--muted); font-size: 13.5px; max-width: 75ch; }
+.key { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 24px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.key li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: baseline; }
+.key b { font-family: var(--font-mono); font-weight: 500; color: var(--muted); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 500; color: var(--muted); font-size: 12.5px; letter-spacing: .03em; text-transform: uppercase; }
+td.num { font-family: var(--font-mono); }
+.pick { color: var(--sea); font-weight: 600; }
+.note { font-size: 13px; color: var(--muted); }
+
+/* SVG paint classes (all from tokens, so both themes work) */
+.s-fg { stroke: currentColor; fill: none; }
+.s-mut { stroke: var(--muted); fill: none; }
+.f-fg { fill: currentColor; }
+.f-mut { fill: var(--muted); }
+.f-bg { fill: var(--panel); stroke: currentColor; }
+.f-aao { fill: var(--ceramic-dk); }
+.f-cer { fill: var(--ceramic); stroke: var(--ceramic-dk); }
+.f-dense { fill: var(--ceramic-dk); stroke: var(--muted); }
+.f-ald { fill: var(--ald); }
+.f-metal { fill: var(--metal); }
+.f-sea { fill: var(--sea); }
+.f-sea-soft { fill: var(--sea); fill-opacity: .13; }
+.f-fresh { fill: var(--fresh); }
+.f-fresh-soft { fill: var(--fresh); fill-opacity: .16; }
+.s-sea { stroke: var(--sea); fill: none; }
+.s-fresh { stroke: var(--fresh); fill: none; }
+.t-sm { font-size: 12px; fill: currentColor; }
+.t-mut { font-size: 11.5px; fill: var(--muted); }
+.t-sea { font-size: 12px; fill: var(--sea); }
+.t-fresh { font-size: 12px; fill: var(--fresh); }
+.t-call { font-size: 11px; fill: currentColor; font-weight: 500; }
+.ah-sea { fill: var(--sea); }
+.ah-fresh { fill: var(--fresh); }
+.ah-fg { fill: currentColor; }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="tag">Speculative · assumes Phase 0 passes</span>
+    <h1>DOHDS filter concept</h1>
+    <p class="lede">How one pore is narrowed to a salt-rejecting size, how the ceramic tile carries 69 bar of seawater, and the two ways to fit tiles into a 14 × 60 in pod. These drawings are not to scale, and every performance figure assumes the membrane reaches its Phase 0 targets.</p>
+  </header>
+
+  <section>
+    <h2>One pore, four steps</h2>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 760 300" role="img" aria-label="A 5 nanometre AAO pore is narrowed by ALD alumina, then carbon lining, then a self-sizing finish at the mouth that passes water and blocks hydrated sodium ions.">
+        <defs>
+          <marker id="p-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah-sea"/></marker>
+        </defs>
+        <!-- panel 1: AAO as bought (gap 60) -->
+        <g>
+          <text x="100" y="24" text-anchor="middle" class="t-sm">1 · AAO as bought</text>
+          <line x1="100" y1="34" x2="100" y2="54" class="s-sea" stroke-width="1.5" marker-end="url(#p-ar)"/>
+          <rect x="20" y="60" width="50" height="160" class="f-aao"/>
+          <rect x="130" y="60" width="50" height="160" class="f-aao"/>
+          <text x="100" y="246" text-anchor="middle" class="t-sm">pore ≈ 5 nm</text>
+          <text x="100" y="264" text-anchor="middle" class="t-mut">spread ± 0.5 nm</text>
+        </g>
+        <!-- panel 2: ALD (gap 30) -->
+        <g>
+          <text x="285" y="24" text-anchor="middle" class="t-sm">2 · ALD Al₂O₃</text>
+          <line x1="285" y1="34" x2="285" y2="54" class="s-sea" stroke-width="1.5" marker-end="url(#p-ar)"/>
+          <rect x="205" y="60" width="50" height="160" class="f-aao"/>
+          <rect x="315" y="60" width="50" height="160" class="f-aao"/>
+          <rect x="255" y="60" width="15" height="160" class="f-ald" fill-opacity=".55"/>
+          <rect x="300" y="60" width="15" height="160" class="f-ald" fill-opacity=".55"/>
+          <text x="285" y="246" text-anchor="middle" class="t-sm">≈ 2.5 nm</text>
+          <text x="285" y="264" text-anchor="middle" class="t-mut">spread unchanged</text>
+        </g>
+        <!-- panel 3: carbon (gap 18) -->
+        <g>
+          <text x="470" y="24" text-anchor="middle" class="t-sm">3 · Carbon lining</text>
+          <line x1="470" y1="34" x2="470" y2="54" class="s-sea" stroke-width="1.5" marker-end="url(#p-ar)"/>
+          <rect x="390" y="60" width="50" height="160" class="f-aao"/>
+          <rect x="500" y="60" width="50" height="160" class="f-aao"/>
+          <rect x="440" y="60" width="15" height="160" class="f-ald" fill-opacity=".55"/>
+          <rect x="485" y="60" width="15" height="160" class="f-ald" fill-opacity=".55"/>
+          <rect x="455" y="60" width="6" height="160" class="f-fg"/>
+          <rect x="479" y="60" width="6" height="160" class="f-fg"/>
+          <text x="470" y="246" text-anchor="middle" class="t-sm">≈ 1.5 nm</text>
+          <text x="470" y="264" text-anchor="middle" class="t-mut">spread unchanged</text>
+        </g>
+        <!-- panel 4: self-sizing finish at the mouth (mouth gap 8) -->
+        <g>
+          <text x="655" y="24" text-anchor="middle" class="t-sm">4 · Self-sizing finish</text>
+          <rect x="575" y="60" width="50" height="160" class="f-aao"/>
+          <rect x="685" y="60" width="50" height="160" class="f-aao"/>
+          <rect x="625" y="60" width="15" height="160" class="f-ald" fill-opacity=".55"/>
+          <rect x="670" y="60" width="15" height="160" class="f-ald" fill-opacity=".55"/>
+          <rect x="640" y="60" width="6" height="160" class="f-fg"/>
+          <rect x="664" y="60" width="6" height="160" class="f-fg"/>
+          <rect x="646" y="60" width="5" height="26" class="f-ald"/>
+          <rect x="659" y="60" width="5" height="26" class="f-ald"/>
+          <!-- hydrated Na+ blocked at the mouth -->
+          <circle cx="655" cy="48" r="9" class="f-sea" fill-opacity=".85"/>
+          <text x="671" y="44" class="t-sea">Na⁺ blocked</text>
+          <!-- water passing -->
+          <circle cx="655" cy="100" r="2.2" class="f-fresh"/>
+          <circle cx="655" cy="128" r="2.2" class="f-fresh"/>
+          <circle cx="655" cy="156" r="2.2" class="f-fresh"/>
+          <circle cx="655" cy="184" r="2.2" class="f-fresh"/>
+          <text x="585" y="140" class="t-fresh" text-anchor="end">H₂O</text>
+          <line x1="589" y1="136" x2="650" y2="128" class="s-fresh" stroke-width=".8"/>
+          <text x="655" y="246" text-anchor="middle" class="t-sm">mouth 0.7–0.8 nm</text>
+          <text x="655" y="264" text-anchor="middle" class="t-mut">spread ≤ 0.07 nm</text>
+        </g>
+        <text x="20" y="292" class="t-mut">feed side at top · not to scale</text>
+      </svg>
+      </div>
+      <figcaption>Steps 2 and 3 add the same thickness to every pore, so the pores shrink but still differ in size by as much as they did at the start. Only step 4 closes large pores faster than small ones. The model in <code>tools/pore_spread.py</code> says the final spread must be about 0.07 nm to reach 99% NaCl rejection. Step 4 is the make-or-break test in Phase 0.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>The tile: how 69 bar is carried</h2>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 760 300" role="img" aria-label="Cross-section of one membrane tile: seawater pressure pushes the carbon-lined AAO onto a fine seat layer and a 2 mm porous alumina support, which spans dense ribs; fresh water drains through the rib channels to the pod core.">
+        <defs>
+          <pattern id="t-por" width="8" height="8" patternUnits="userSpaceOnUse">
+            <rect width="8" height="8" class="f-cer"/>
+            <circle cx="2" cy="2" r="1.1" class="f-mut"/>
+            <circle cx="6" cy="6" r="1.1" class="f-mut"/>
+          </pattern>
+          <marker id="t-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah-sea"/></marker>
+          <marker id="t-af" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah-fresh"/></marker>
+        </defs>
+        <!-- seawater -->
+        <rect x="40" y="16" width="680" height="62" class="f-sea-soft"/>
+        <text x="56" y="38" class="t-sea">Seawater at 685 m · 68.9 bar</text>
+        <text x="56" y="56" class="t-mut">pressure pushes the stack down; the AAO stays in compression</text>
+        <line x1="470" y1="36" x2="470" y2="84" class="s-sea" stroke-width="2" marker-end="url(#t-as)"/>
+        <line x1="560" y1="36" x2="560" y2="84" class="s-sea" stroke-width="2" marker-end="url(#t-as)"/>
+        <line x1="650" y1="36" x2="650" y2="84" class="s-sea" stroke-width="2" marker-end="url(#t-as)"/>
+        <!-- frames -->
+        <rect x="40" y="103" width="40" height="110" class="f-dense"/>
+        <rect x="680" y="103" width="40" height="110" class="f-dense"/>
+        <!-- frit bond -->
+        <rect x="60" y="98" width="20" height="5" class="f-ald"/>
+        <rect x="680" y="98" width="20" height="5" class="f-ald"/>
+        <!-- AAO -->
+        <rect x="60" y="88" width="640" height="10" class="f-fg"/>
+        <!-- seat layer -->
+        <rect x="80" y="98" width="600" height="5" class="f-dense"/>
+        <!-- support plate -->
+        <rect x="80" y="103" width="600" height="50" fill="url(#t-por)"/>
+        <!-- rib channels and ribs -->
+        <rect x="80" y="153" width="600" height="50" class="f-fresh-soft"/>
+        <g>
+          <rect x="80" y="153" width="12" height="50" class="f-dense"/>
+          <rect x="120" y="153" width="12" height="50" class="f-dense"/>
+          <rect x="160" y="153" width="12" height="50" class="f-dense"/>
+          <rect x="200" y="153" width="12" height="50" class="f-dense"/>
+          <rect x="240" y="153" width="12" height="50" class="f-dense"/>
+          <rect x="280" y="153" width="12" height="50" class="f-dense"/>
+          <rect x="320" y="153" width="12" height="50" class="f-dense"/>
+          <rect x="360" y="153" width="12" height="50" class="f-dense"/>
+          <rect x="400" y="153" width="12" height="50" class="f-dense"/>
+          <rect x="440" y="153" width="12" height="50" class="f-dense"/>
+          <rect x="480" y="153" width="12" height="50" class="f-dense"/>
+          <rect x="520" y="153" width="12" height="50" class="f-dense"/>
+          <rect x="560" y="153" width="12" height="50" class="f-dense"/>
+          <rect x="600" y="153" width="12" height="50" class="f-dense"/>
+          <rect x="640" y="153" width="12" height="50" class="f-dense"/>
+          <rect x="668" y="153" width="12" height="50" class="f-dense"/>
+        </g>
+        <!-- base of the co-fired ceramic -->
+        <rect x="80" y="203" width="600" height="10" class="f-dense"/>
+        <!-- cassette with drain ports -->
+        <rect x="30" y="213" width="250" height="14" class="f-metal"/>
+        <rect x="300" y="213" width="140" height="14" class="f-metal"/>
+        <rect x="460" y="213" width="270" height="14" class="f-metal"/>
+        <!-- O-rings -->
+        <circle cx="52" cy="220" r="5" class="f-bg"/>
+        <circle cx="68" cy="220" r="5" class="f-bg"/>
+        <circle cx="692" cy="220" r="5" class="f-bg"/>
+        <circle cx="708" cy="220" r="5" class="f-bg"/>
+        <!-- permeate out -->
+        <line x1="290" y1="178" x2="290" y2="262" class="s-fresh" stroke-width="2" marker-end="url(#t-af)"/>
+        <line x1="450" y1="178" x2="450" y2="262" class="s-fresh" stroke-width="2" marker-end="url(#t-af)"/>
+        <text x="300" y="282" class="t-fresh">fresh water to pod core · about 14 bar</text>
+        <!-- numbered callouts -->
+        <g>
+          <circle cx="150" cy="93" r="9" class="f-bg"/><text x="150" y="97" text-anchor="middle" class="t-call">1</text>
+          <circle cx="70" cy="86" r="9" class="f-bg"/><text x="70" y="90" text-anchor="middle" class="t-call">2</text>
+          <circle cx="240" cy="101" r="9" class="f-bg"/><text x="240" y="105" text-anchor="middle" class="t-call">3</text>
+          <circle cx="340" cy="128" r="9" class="f-bg"/><text x="340" y="132" text-anchor="middle" class="t-call">4</text>
+          <circle cx="206" cy="178" r="9" class="f-bg"/><text x="206" y="182" text-anchor="middle" class="t-call">5</text>
+          <circle cx="146" cy="178" r="9" class="f-bg"/><text x="146" y="182" text-anchor="middle" class="t-call">6</text>
+          <circle cx="60" cy="160" r="9" class="f-bg"/><text x="60" y="164" text-anchor="middle" class="t-call">7</text>
+          <circle cx="60" cy="244" r="9" class="f-bg"/><text x="60" y="248" text-anchor="middle" class="t-call">8</text>
+          <line x1="60" y1="235" x2="60" y2="226" class="s-fg" stroke-width=".8"/>
+          <circle cx="600" cy="244" r="9" class="f-bg"/><text x="600" y="248" text-anchor="middle" class="t-call">9</text>
+          <line x1="600" y1="235" x2="600" y2="227" class="s-fg" stroke-width=".8"/>
+        </g>
+        <text x="740" y="292" text-anchor="end" class="t-mut">layer thicknesses exaggerated</text>
+      </svg>
+      </div>
+      <ol class="key">
+        <li><b>1</b><span>Carbon-lined AAO membrane, 50 µm. Selective face up, nothing coated over it.</span></li>
+        <li><b>2</b><span>Edge seal, perimeter only. A frit fired at about 700 °C, or a clamped graphite gasket; it must outlast the ≤ 600 °C carbon step.</span></li>
+        <li><b>3</b><span>Seat layer of fine alumina, 0.1–0.2 µm pores, so the AAO sits flat.</span></li>
+        <li><b>4</b><span>Porous alumina support, 2 mm. About 5 MPa at 70 bar, a factor of safety of about 8.</span></li>
+        <li><b>5</b><span>Dense alumina ribs at 4 mm pitch, fired together with the support.</span></li>
+        <li><b>6</b><span>Rib channels that carry the fresh water to the drain ports.</span></li>
+        <li><b>7</b><span>Dense alumina frame with a 4 mm land, which takes the bond and the seal.</span></li>
+        <li><b>8</b><span>Dual EPDM O-rings with PTFE backups. Seawater pressure pushes them shut.</span></li>
+        <li><b>9</b><span>Ti Gr2 or super duplex 2507 cassette. No copper on the tile; the copper glaze sits on separate guard parts.</span></li>
+      </ol>
+      <figcaption>The v0.1 guide had the AAO resting directly on posts 4 mm apart, which would put about 1,650 MPa into it at 55 bar. Here the AAO lies on continuous porous ceramic, and only that 2 mm plate spans the ribs.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Two ways to fill a pod</h2>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 760 450" role="img" aria-label="Option A puts tiles on the pod's outer wall and spins the pod; option B fills the pod with a spinning stack of membrane discs on a hollow shaft, giving 14 times the membrane area in the same envelope.">
+        <defs>
+          <marker id="o-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah-sea"/></marker>
+          <marker id="o-af" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah-fresh"/></marker>
+          <marker id="o-ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah-fg"/></marker>
+        </defs>
+        <text x="190" y="16" text-anchor="middle" class="t-sm">A · Membrane on the outer wall</text>
+        <text x="570" y="16" text-anchor="middle" class="t-sm">B · Spinning disc stack</text>
+
+        <!-- ===== Option A ===== -->
+        <rect x="172" y="28" width="36" height="20" class="f-metal"/>
+        <text x="190" y="42" text-anchor="middle" class="t-call">M</text>
+        <path d="M134 62 A56 9 0 0 0 246 62" class="s-fg" stroke-width="1.2" marker-end="url(#o-ag)"/>
+        <rect x="140" y="56" width="100" height="14" class="f-metal"/>
+        <rect x="150" y="70" width="80" height="300" class="f-fresh-soft"/>
+        <g class="f-fg">
+          <rect x="140" y="72" width="10" height="12"/><rect x="140" y="86" width="10" height="12"/><rect x="140" y="100" width="10" height="12"/><rect x="140" y="114" width="10" height="12"/><rect x="140" y="128" width="10" height="12"/><rect x="140" y="142" width="10" height="12"/><rect x="140" y="156" width="10" height="12"/><rect x="140" y="170" width="10" height="12"/><rect x="140" y="184" width="10" height="12"/><rect x="140" y="198" width="10" height="12"/><rect x="140" y="212" width="10" height="12"/><rect x="140" y="226" width="10" height="12"/><rect x="140" y="240" width="10" height="12"/><rect x="140" y="254" width="10" height="12"/><rect x="140" y="268" width="10" height="12"/><rect x="140" y="282" width="10" height="12"/><rect x="140" y="296" width="10" height="12"/><rect x="140" y="310" width="10" height="12"/><rect x="140" y="324" width="10" height="12"/><rect x="140" y="338" width="10" height="12"/><rect x="140" y="352" width="10" height="12"/>
+          <rect x="230" y="72" width="10" height="12"/><rect x="230" y="86" width="10" height="12"/><rect x="230" y="100" width="10" height="12"/><rect x="230" y="114" width="10" height="12"/><rect x="230" y="128" width="10" height="12"/><rect x="230" y="142" width="10" height="12"/><rect x="230" y="156" width="10" height="12"/><rect x="230" y="170" width="10" height="12"/><rect x="230" y="184" width="10" height="12"/><rect x="230" y="198" width="10" height="12"/><rect x="230" y="212" width="10" height="12"/><rect x="230" y="226" width="10" height="12"/><rect x="230" y="240" width="10" height="12"/><rect x="230" y="254" width="10" height="12"/><rect x="230" y="268" width="10" height="12"/><rect x="230" y="282" width="10" height="12"/><rect x="230" y="296" width="10" height="12"/><rect x="230" y="310" width="10" height="12"/><rect x="230" y="324" width="10" height="12"/><rect x="230" y="338" width="10" height="12"/><rect x="230" y="352" width="10" height="12"/>
+        </g>
+        <rect x="140" y="366" width="100" height="8" class="f-metal"/>
+        <rect x="168" y="374" width="44" height="22" class="f-metal"/>
+        <text x="220" y="389" class="t-mut">quick-lock</text>
+        <line x1="88" y1="150" x2="136" y2="150" class="s-sea" stroke-width="2" marker-end="url(#o-as)"/>
+        <line x1="88" y1="270" x2="136" y2="270" class="s-sea" stroke-width="2" marker-end="url(#o-as)"/>
+        <line x1="292" y1="210" x2="244" y2="210" class="s-sea" stroke-width="2" marker-end="url(#o-as)"/>
+        <text x="40" y="138" class="t-sea">seawater</text>
+        <line x1="190" y1="300" x2="190" y2="420" class="s-fresh" stroke-width="2" marker-end="url(#o-af)"/>
+        <text x="200" y="436" class="t-fresh">to ring manifold</text>
+        <text x="252" y="120" class="t-mut">480 flat tiles</text>
+        <text x="252" y="134" class="t-mut">24-sided prism</text>
+        <text x="216" y="42" class="t-mut">hydraulic motor</text>
+
+        <line x1="380" y1="30" x2="380" y2="440" class="s-mut" stroke-dasharray="3 5"/>
+
+        <!-- ===== Option B ===== -->
+        <rect x="552" y="28" width="36" height="20" class="f-metal"/>
+        <text x="570" y="42" text-anchor="middle" class="t-call">M</text>
+        <path d="M514 62 A56 9 0 0 0 626 62" class="s-fg" stroke-width="1.2" marker-end="url(#o-ag)"/>
+        <rect x="496" y="70" width="148" height="296" class="s-mut" stroke-dasharray="4 4"/>
+        <text x="650" y="82" class="t-mut">screen cage</text>
+        <rect x="562" y="52" width="16" height="322" class="f-fresh-soft"/>
+        <rect x="562" y="52" width="16" height="322" class="s-fresh" stroke-width="1"/>
+        <g class="s-fg" stroke-width="3">
+          <line x1="508" y1="86" x2="560" y2="86"/><line x1="580" y1="86" x2="632" y2="86"/>
+          <line x1="508" y1="100" x2="560" y2="100"/><line x1="580" y1="100" x2="632" y2="100"/>
+          <line x1="508" y1="114" x2="560" y2="114"/><line x1="580" y1="114" x2="632" y2="114"/>
+          <line x1="508" y1="128" x2="560" y2="128"/><line x1="580" y1="128" x2="632" y2="128"/>
+          <line x1="508" y1="142" x2="560" y2="142"/><line x1="580" y1="142" x2="632" y2="142"/>
+          <line x1="508" y1="156" x2="560" y2="156"/><line x1="580" y1="156" x2="632" y2="156"/>
+          <line x1="508" y1="170" x2="560" y2="170"/><line x1="580" y1="170" x2="632" y2="170"/>
+          <line x1="508" y1="184" x2="560" y2="184"/><line x1="580" y1="184" x2="632" y2="184"/>
+          <line x1="508" y1="198" x2="560" y2="198"/><line x1="580" y1="198" x2="632" y2="198"/>
+          <line x1="508" y1="212" x2="560" y2="212"/><line x1="580" y1="212" x2="632" y2="212"/>
+          <line x1="508" y1="226" x2="560" y2="226"/><line x1="580" y1="226" x2="632" y2="226"/>
+          <line x1="508" y1="240" x2="560" y2="240"/><line x1="580" y1="240" x2="632" y2="240"/>
+          <line x1="508" y1="254" x2="560" y2="254"/><line x1="580" y1="254" x2="632" y2="254"/>
+          <line x1="508" y1="268" x2="560" y2="268"/><line x1="580" y1="268" x2="632" y2="268"/>
+          <line x1="508" y1="282" x2="560" y2="282"/><line x1="580" y1="282" x2="632" y2="282"/>
+          <line x1="508" y1="296" x2="560" y2="296"/><line x1="580" y1="296" x2="632" y2="296"/>
+          <line x1="508" y1="310" x2="560" y2="310"/><line x1="580" y1="310" x2="632" y2="310"/>
+          <line x1="508" y1="324" x2="560" y2="324"/><line x1="580" y1="324" x2="632" y2="324"/>
+          <line x1="508" y1="338" x2="560" y2="338"/><line x1="580" y1="338" x2="632" y2="338"/>
+          <line x1="508" y1="352" x2="560" y2="352"/><line x1="580" y1="352" x2="632" y2="352"/>
+        </g>
+        <line x1="460" y1="163" x2="504" y2="163" class="s-sea" stroke-width="2" marker-end="url(#o-as)"/>
+        <line x1="460" y1="261" x2="504" y2="261" class="s-sea" stroke-width="2" marker-end="url(#o-as)"/>
+        <line x1="680" y1="219" x2="636" y2="219" class="s-sea" stroke-width="2" marker-end="url(#o-as)"/>
+        <text x="420" y="151" class="t-sea">seawater</text>
+        <text x="650" y="300" class="t-mut">174 discs</text>
+        <text x="650" y="314" class="t-mut">(20 drawn)</text>
+        <rect x="552" y="374" width="36" height="12" class="f-metal"/>
+        <text x="596" y="384" class="t-mut">rotary seal</text>
+        <line x1="570" y1="300" x2="570" y2="420" class="s-fresh" stroke-width="2" marker-end="url(#o-af)"/>
+        <text x="580" y="436" class="t-fresh">to ring manifold</text>
+        <text x="596" y="42" class="t-mut">hydraulic motor</text>
+      </svg>
+      </div>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>At 3 LMH/bar, 55 bar, 5 °C</th><th>A · Outer wall</th><th>B · Disc stack</th></tr></thead>
+        <tbody>
+          <tr><td>Membrane area per pod</td><td class="num">1.16 m²</td><td class="num pick">16.5 m²</td></tr>
+          <tr><td>Fresh water per pod</td><td class="num">1.3 m³/day</td><td class="num pick">18.8 m³/day</td></tr>
+          <tr><td>From 10,800 pods</td><td class="num">≈ 3.8 MGD</td><td class="num pick">≈ 54 MGD</td></tr>
+          <tr><td>Pods for 100 MGD</td><td class="num">≈ 287,000</td><td class="num pick">≈ 20,000</td></tr>
+          <tr><td>Spin power, 10,800 pods</td><td class="num">≈ 40 kW</td><td class="num">0.3–1.9 MW</td></tr>
+          <tr><td>Moving seal at depth</td><td>None in the permeate path</td><td>One rotary seal per pod</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <figcaption>Both pods use the same tile and the same seawater-hydraulic drive. B puts membrane inside the pod and not just on its skin, so it gets 14× the area in the same 14 × 60 in envelope. The cost is a rotary seal in the fresh-water path and up to about 12% of the lift power spent on spinning. B is the recommended layout; A is the simpler choice for a first pilot.</figcaption>
+    </figure>
+  </section>
+
+  <p class="note">Sources and calculations: <code>DESIGN-SPEC.md</code>, <code>PHASE0.md</code>, <code>tools/spec_calcs.py</code> and <code>tools/pore_spread.py</code> in the dohds-filter repo. Performance figures assume the Phase 0 targets are met; none of them has been measured yet.</p>
+</div>

@@ -1,0 +1,56 @@
+
+AAO pores 20 nm +/- 2.0 nm (1 sd)
+ target mean | open pores | salt rejection (est.)
+    1.6 nm   |   74.6%   |    0.13%
+    1.2 nm   |   67.8%   |    0.20%
+    1.0 nm   |   64.1%   |    0.23%
+    0.8 nm   |   60.4%   |    0.28%
+    0.6 nm   |   56.5%   |    0.33%
+
+AAO pores 10 nm +/- 1.0 nm (1 sd)
+ target mean | open pores | salt rejection (est.)
+    1.6 nm   |   90.6%   |    1.09%
+    1.2 nm   |   82.0%   |    2.20%
+    1.0 nm   |   76.4%   |    3.00%
+    0.8 nm   |   69.9%   |    4.02%
+    0.6 nm   |   62.6%   |    5.27%
+
+AAO pores 5 nm +/- 0.5 nm (1 sd)
+ target mean | open pores | salt rejection (est.)
+    1.6 nm   |   99.6%   |    3.87%
+    1.2 nm   |   96.7%   |   12.52%
+    1.0 nm   |   92.5%   |   19.68%
+    0.8 nm   |   85.0%   |   28.62%
+    0.6 nm   |   74.0%   |   38.81%
+
+AAO pores 3 nm +/- 0.3 nm (1 sd)
+ target mean | open pores | salt rejection (est.)
+    1.6 nm   |  100.0%   |    5.50%
+    1.2 nm   |   99.9%   |   27.75%
+    1.0 nm   |   99.2%   |   45.40%
+    0.8 nm   |   95.8%   |   63.47%
+    0.6 nm   |   85.6%   |   78.66%
+
+AAO pores 5 nm +/- 0.25 nm (1 sd)
+ target mean | open pores | salt rejection (est.)
+    1.6 nm   |  100.0%   |    5.65%
+    1.2 nm   |  100.0%   |   33.65%
+    1.0 nm   |   99.8%   |   54.61%
+    0.8 nm   |   98.1%   |   74.03%
+    0.6 nm   |   90.0%   |   88.04%
+
+Final pores 0.8 nm mean: rejection vs final spread
+  sd 0.30 nm -> rejection  63.45%
+  sd 0.20 nm -> rejection  83.75%
+  sd 0.15 nm -> rejection  91.77%
+  sd 0.10 nm -> rejection  97.41%
+  sd 0.07 nm -> rejection  99.33%
+  sd 0.05 nm -> rejection  99.89%
+
+Final pores 0.7 nm mean: rejection vs final spread
+  sd 0.30 nm -> rejection  71.51%
+  sd 0.20 nm -> rejection  90.52%
+  sd 0.15 nm -> rejection  96.68%
+  sd 0.10 nm -> rejection  99.60%
+  sd 0.07 nm -> rejection  99.98%
+  sd 0.05 nm -> rejection 100.00%

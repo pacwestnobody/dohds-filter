@@ -1,0 +1,765 @@
+<title>DOHDS Filter Phase 0 Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column for a technical paper; wide tables scroll inside themselves */
+:root { --bg:#f4f6f7; --fg:#17212b; --muted:#5a6670; --line:#c7d0d6; --panel:#ffffff; --accent:#13808c; --warn:#b8761f;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#10161b; --fg:#e2e8ed; --muted:#94a1ac; --line:#2b353e; --panel:#161e25; --accent:#43b9c6; --warn:#e3a650; color-scheme:dark } }
+:root[data-theme="dark"] { --bg:#10161b; --fg:#e2e8ed; --muted:#94a1ac; --line:#2b353e; --panel:#161e25; --accent:#43b9c6; --warn:#e3a650; color-scheme:dark }
+body { background:var(--bg); color:var(--fg); font-family:var(--font-body); font-size:16px; line-height:1.6; }
+main { max-width:860px; margin:0 auto; padding-block:40px 72px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size:clamp(28px,4.4vw,40px); line-height:1.15; font-weight:600; margin:0 0 .3em; text-wrap:balance; }
+h2 { font-size:22px; font-weight:600; margin:2.2em 0 .6em; padding-top:.8em; border-top:1px solid var(--line); text-wrap:balance; }
+h3 { font-size:17px; font-weight:600; margin:1.6em 0 .4em; }
+p, li { max-width:70ch; }
+a { color:var(--accent); }
+strong { font-weight:600; }
+code { font-family:var(--font-mono); font-size:.88em; background:var(--panel); border:1px solid var(--line); border-radius:3px; padding:0 4px; }
+blockquote { margin:1.2em 0; padding:12px 16px; border:1px solid var(--warn); border-radius:4px; background:var(--panel); }
+blockquote p { margin:0; }
+hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
+table { display:block; overflow-x:auto; border-collapse:collapse; margin:1em 0; font-size:14px; font-variant-numeric:tabular-nums; max-width:100%; }
+th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+@media print { main { max-width:none; padding:0 } table { display:table; font-size:11px } h2 { break-after:avoid } tr { break-inside:avoid } }
+th { font-weight:500; color:var(--muted); font-size:12.5px; letter-spacing:.03em; text-transform:uppercase; white-space:nowrap; }
+</style>
+<main>
+<h1 id="dohds-filter-phase-0-concept-design-and-test-plan">DOHDS filter:
+Phase 0 concept design and test plan</h1>
+<p>Designer: Kyle Miller. 2026-12-06. © 2026 Kyle Miller, licensed CC BY
+4.0. Scope: <strong>the membrane only.</strong> No plant, pods, rings or
+pipeline.</p>
+<p>Source design: the designer's manufacturing guide v0.1 (1 Sep 2025,
+unpublished draft). The route: take AAO (anodic aluminum oxide), narrow
+the pores by plating them (ALD), then line them with carbon so the inner
+diameter reaches a salt-rejecting size.</p>
+<hr />
+<h2 id="1-the-question-phase-0-answers">1. The question Phase 0
+answers</h2>
+<blockquote>
+<p>Can an AAO disc, narrowed and carbon-lined, reject seawater salt at a
+useful water flow, and survive seawater pressure?</p>
+</blockquote>
+<p>The answer comes as two numbers on a coin-sized disc:</p>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Commercial seawater RO today</th>
+<th>Phase 0 pass</th>
+<th>DOHDS target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NaCl rejection, 32,000 mg/L at 55 bar</td>
+<td>~99.7%</td>
+<td><strong>≥ 99.0%</strong></td>
+<td>≥ 99.5%</td>
+</tr>
+<tr>
+<td>Water permeance (LMH/bar)</td>
+<td>~1–1.5</td>
+<td><strong>≥ 1.5</strong></td>
+<td>≥ 3</td>
+</tr>
+</tbody>
+</table>
+<p>LMH/bar means liters per m² per hour for each bar of driving
+pressure.</p>
+<p>Nothing at plant scale is tested in Phase 0. A pass means "worth
+funding Phase 1 (bigger tiles, long runs)". It does not mean "works in
+the ocean".</p>
+<hr />
+<h2 id="2-what-the-research-says">2. What the research says</h2>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>Status</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AAO discs, 2–200 nm pores</td>
+<td><strong>Commercial.</strong> 20 nm, 13 mm: about $23/disc. 10 nm, 25
+mm: about $136/disc. 2–4 nm and 5 nm anisotropic discs listed</td>
+<td>SPI/InRedox, Whatman Anodisc</td>
+</tr>
+<tr>
+<td>ALD shrinking AAO pores</td>
+<td><strong>Shown.</strong> 40 nm → 10 nm with 15 nm of Al₂O₃ through 70
+µm long pores. Each cycle needs long exposures (around 130 s for 10 nm
+pores), and the time grows as the pores close</td>
+<td>Elam et al. 2003, 2006</td>
+</tr>
+<tr>
+<td>Carbon lining AAO by CVD</td>
+<td><strong>Shown.</strong> Acetylene above 600 °C deposits carbon on
+the pore walls and narrows them. Longer runs fill the pores solid</td>
+<td>Several template-CVD papers</td>
+</tr>
+<tr>
+<td>Carbon coat protects AAO in water</td>
+<td><strong>Shown.</strong> Bare AAO dissolves and redeposits in water;
+amorphous carbon CVD coating stabilizes it</td>
+<td>Beilstein J. Nanotechnol. 2017</td>
+</tr>
+<tr>
+<td>Sub-nm salt-rejecting pores made from AAO this way</td>
+<td><strong>Not found.</strong> The closest result is an MLD TiO₂ layer
+on AAO with ~1 nm pores, which rejected only ~28–32% of NaCl</td>
+<td>NF/MLD patent and papers</td>
+</tr>
+<tr>
+<td>Inorganic membranes at seawater salt levels</td>
+<td><strong>Weak so far.</strong> Zeolite MFI ~77% NaCl, &gt;93% on
+seawater ions at low pressure. Silica up to 91%, at low flow</td>
+<td>Zeolite/silica RO reviews</td>
+</tr>
+<tr>
+<td>Fast water flow in small CNTs</td>
+<td><strong>Shown in lab.</strong> Sub-2 nm CNTs carry 100–1000× the
+flow continuum theory predicts. 0.8 nm CNT porins reject Cl⁻ about as
+well as commercial membranes</td>
+<td>Holt 2006; Tunuguntla 2017; 2020 follow-up</td>
+</tr>
+<tr>
+<td>Charge-based (Donnan) salt rejection</td>
+<td><strong>Fails at seawater strength.</strong> Up to 98% in dilute
+salt, falling as concentration rises</td>
+<td>Fornasiero 2008</td>
+</tr>
+<tr>
+<td>Fast flow in AAO-template carbon</td>
+<td><strong>Doubtful.</strong> Template carbon walls are partly
+amorphous, with more defects than CVD-grown CNTs. The slip that makes
+CNTs fast may be missing</td>
+<td>Majumder/Hinds; AAO-CNT review</td>
+</tr>
+<tr>
+<td>Self-limiting deposition (stops where the pore closes)</td>
+<td><strong>Shown for gas separation</strong> (counter-diffusion CVD
+silica). Not found for liquid desalination on AAO</td>
+<td>Counter-diffusion CVD papers</td>
+</tr>
+<tr>
+<td>AAO long term in seawater</td>
+<td><strong>Unknown.</strong> Hot water turns AAO into boehmite and
+closes the pores. Pseudo-boehmite can form at 40–50 °C. No seawater data
+found</td>
+<td>Anodizing/AAO stability papers</td>
+</tr>
+<tr>
+<td>Cu₂O antifouling</td>
+<td>Paints need ~7–10 µg Cu/cm²/day to stop fouling. No data found for a
+Cu₂O <strong>glaze</strong></td>
+<td>Chalmers/DTU field studies; ISO 15181</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Summary:</strong> every step of the route has been shown
+separately. A version of the combined route that hits seawater rejection
+has not been found. The carbon-lining step may give size control without
+the CNT flow bonus.</p>
+<hr />
+<h2 id="3-the-key-engineering-finding-pore-spread">3. The key
+engineering finding: pore spread</h2>
+<p><code>tools/pore_spread.py</code> models what plating does to a set
+of AAO pores. Every coating step (ALD, carbon) adds the same thickness
+to every pore, so the <strong>absolute spread stays the same</strong>.
+Water flow per pore goes as roughly d⁴, so the few largest pores carry a
+large share of the water. Those are the pores that leak salt.</p>
+<p>Estimated salt rejection after uniform coating, from the screening
+model:</p>
+<table>
+<thead>
+<tr>
+<th>Starting AAO</th>
+<th>Final mean 1.0 nm</th>
+<th>Final mean 0.8 nm</th>
+<th>Final mean 0.6 nm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20 ± 2 nm</td>
+<td>0.2%</td>
+<td>0.3%</td>
+<td>0.3%</td>
+</tr>
+<tr>
+<td>10 ± 1 nm</td>
+<td>3%</td>
+<td>4%</td>
+<td>5%</td>
+</tr>
+<tr>
+<td>5 ± 0.5 nm</td>
+<td>20%</td>
+<td>29%</td>
+<td>39%</td>
+</tr>
+<tr>
+<td>3 ± 0.3 nm</td>
+<td>45%</td>
+<td>63%</td>
+<td>79%</td>
+</tr>
+</tbody>
+</table>
+<p>Final spread needed for high rejection, at a 0.8 nm final mean:</p>
+<table>
+<thead>
+<tr>
+<th>Final spread (1 sd)</th>
+<th>Rejection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.20 nm</td>
+<td>84%</td>
+</tr>
+<tr>
+<td>0.10 nm</td>
+<td>97%</td>
+</tr>
+<tr>
+<td><strong>0.07 nm</strong></td>
+<td><strong>99.3%</strong></td>
+</tr>
+<tr>
+<td>0.05 nm</td>
+<td>99.9%</td>
+</tr>
+</tbody>
+</table>
+<p>So the final pores must agree to within <strong>about a quarter of an
+atom's width</strong>. Uniform coating alone can't get there from any
+AAO on the market. This is the result Phase 0 is built around.</p>
+<p>The final narrowing therefore has to be <strong>self-sizing</strong>:
+a step that closes big pores more than small ones, or that stops on its
+own at a fixed size. There are three candidates, all tested in Phase
+0:</p>
+<ol type="1">
+<li><strong>Counter-diffusion finish.</strong> Precursor (e.g. TMA)
+comes in from the feed face and water vapor from the permeate face.
+Deposit forms where they meet and stops when that pore closes. Large
+pores pass more precursor, so they are hit hardest. Shown for
+gas-separation silica; untested here.</li>
+<li><strong>Flow-through finish.</strong> Push a dilute reactive
+solution or vapor through under pressure. The fastest-flowing (largest)
+pores receive the most deposit. Same logic, simpler apparatus.</li>
+<li><strong>Fixed-size plugs.</strong> Seal the pore mouths with
+molecules or tubes that have a set diameter (true small-diameter CNTs or
+similar), so the AAO only has to hold them. This is the Route A idea
+from the v0.1 guide, with the AAO as a holder.</li>
+</ol>
+<p>Model limits: Poiseuille weighting and a ramp-shaped leak curve are
+rough at sub-nm sizes. The model is for choosing starting discs and
+deciding where to spend effort, not for predicting test results.</p>
+<hr />
+<h2 id="4-coupon-concept-design">4. Coupon concept design</h2>
+<h3 id="41-layer-stack-phase-0-coupon">4.1 Layer stack (Phase 0
+coupon)</h3>
+<pre><code> feed (salt water, stirred)
+ ─────────────────────────────────────────────
+  [optional] rim chemistry: light oxidation (COOH/OH) at pore mouths
+  self-sizing finish (counter-diffusion or flow-through), at the pore mouth only
+  carbon lining, CVD (acetylene/Ar, 600–700 °C): narrows + protects AAO
+  ALD Al2O3: bulk narrowing to ~2–3 nm
+  AAO disc, 25 mm, 50–60 µm thick, smallest pore grade available
+ ─────────────────────────────────────────────
+  porous stainless support (in the test cell)
+ permeate</code></pre>
+<p>Left out of Phase 0 on purpose: the Cu₂O glaze, the ceramic carrier,
+the bonded frame, and the curved/cylindrical form. They are tested only
+after the membrane passes (see §8).</p>
+<h3 id="42-why-these-choices">4.2 Why these choices</h3>
+<ul>
+<li><strong>Buy the AAO, don't make it.</strong> Commercial discs remove
+months of anodizing work and give a known starting point. Making custom
+AAO is a Phase 1 task, needed only if no commercial grade gives a narrow
+enough spread.</li>
+<li><strong>Smallest grade first</strong> (2–4 nm, 5 nm, then 10 nm). §3
+shows the spread scales with starting size, so the smallest pores give
+the best chance.</li>
+<li><strong>Carbon after ALD</strong>, not instead of it. ALD gives
+controlled bulk narrowing. Carbon then gives a carbon pore wall and
+protects the AAO from dissolving in water.</li>
+<li><strong>Narrow selective layer at the mouth.</strong> Only a short
+section needs to be sub-nm, and a short section keeps flow high. The
+finish step is aimed at the feed face.</li>
+<li><strong>Disc size 25 mm</strong>, to fit the HP4750 cell with its
+reducer (2.24 cm² active area). Confirm the fit with Sterlitech before
+buying.</li>
+</ul>
+<h3 id="43-coupon-groups">4.3 Coupon groups</h3>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>What</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>P (positive control)</strong></td>
+<td>Commercial seawater RO flat sheet</td>
+<td>Proves the rig and the analysis give the right answer (~99.7%)</td>
+</tr>
+<tr>
+<td><strong>N (negative control)</strong></td>
+<td>Bare AAO disc</td>
+<td>Should show ~0% rejection and high flow. Proves leaks are
+measurable</td>
+</tr>
+<tr>
+<td><strong>R1 (the designed route)</strong></td>
+<td>AAO → ALD → carbon → self-sizing finish → rim</td>
+<td>The main test</td>
+</tr>
+<tr>
+<td><strong>R1-x</strong></td>
+<td>Same route with steps left out</td>
+<td>Shows what each step contributes</td>
+</tr>
+<tr>
+<td><strong>F (fallback)</strong></td>
+<td>Polyamide made by interfacial polymerization on ALD-narrowed
+AAO</td>
+<td>Known chemistry on a ceramic support. Tells you whether AAO can hold
+seawater pressure. A possible product even if R1 fails</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-test-rig">5. Test rig</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Spec / note</th>
+<th>Est. cost (quote before buying)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sterlitech HP4750 stirred cell, with 2.24 cm² reducer</td>
+<td>69 bar max at room temperature. 14.6 cm² standard area</td>
+<td>~$2–4k (estimate)</td>
+</tr>
+<tr>
+<td>N₂ cylinder + regulator rated ≥ 70 bar outlet</td>
+<td>Pressurizes the cell</td>
+<td>~$500–1,000</td>
+</tr>
+<tr>
+<td>Stir plate, ≥ 500 rpm</td>
+<td>Limits salt buildup at the membrane</td>
+<td>~$200</td>
+</tr>
+<tr>
+<td>Analytical balance, 0.1 mg, with logging</td>
+<td>Flow by weight: 1 LMH/bar × 40 bar × 2.24 cm² ≈ 9 mL/h</td>
+<td>~$1–2k</td>
+</tr>
+<tr>
+<td>Conductivity meter, µS to 100 mS range</td>
+<td>NaCl and MgSO₄ rejection</td>
+<td>~$500</td>
+</tr>
+<tr>
+<td><strong>Gas permeance jig (DIY)</strong></td>
+<td>Small volume, pressure transducer and valves. Measures pressure
+decay of He, N₂ and SF₆ through a dry disc</td>
+<td>~$300–600</td>
+</tr>
+<tr>
+<td>Blast shield, relief valve, cage</td>
+<td>Required (see §9)</td>
+<td>~$300</td>
+</tr>
+<tr>
+<td>Cold bath or chiller</td>
+<td>5 °C runs, to match deep water</td>
+<td>~$500–1,500</td>
+</tr>
+</tbody>
+</table>
+<p>A crossflow cell (e.g. Sterlitech CF042) is a Phase 1 item. Use it
+once a coupon passes, to rule out stirred-cell artifacts.</p>
+<h3 id="outsourced">Outsourced</h3>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Where</th>
+<th>Rate found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ALD (Al₂O₃)</td>
+<td>University shared nanofab</td>
+<td>$15/h academic, $50/h commercial (Boston College). $144 per 24 h run
++ $55/h staff (U. Florida)</td>
+</tr>
+<tr>
+<td>Carbon CVD (acetylene)</td>
+<td>The same nanofab, or a contract lab</td>
+<td>Ask. Don't run acetylene at home</td>
+</tr>
+<tr>
+<td>SEM / TEM, Raman</td>
+<td>The same facility</td>
+<td>Hourly</td>
+</tr>
+<tr>
+<td>TOC (neutral-solute tests), ICP (Al and Cu in water)</td>
+<td>Contract water lab</td>
+<td>Per sample</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2
+id="6-test-sequence-per-coupon-cheapest-and-non-destructive-first">6.
+Test sequence per coupon (cheapest and non-destructive first)</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Test</th>
+<th>Conditions</th>
+<th>What it tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td>Gas permeance He / N₂ / SF₆</td>
+<td>Dry, 1–3 bar, after <strong>every</strong> process step</td>
+<td>Whether the pores shrank. He/N₂ above 2.65 (the Knudsen ratio) and
+SF₆ (~0.55 nm) blocked point to sub-nm pores. A sudden jump means a
+crack</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>Pure-water permeance</td>
+<td>DI water, 5 / 10 / 20 bar</td>
+<td>LMH/bar. Should be linear with pressure; if not, the disc is
+cracking or compacting</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>Neutral-solute sizing</td>
+<td>Glycerol, glucose, sucrose, raffinose, 200 mg/L each, 10 bar</td>
+<td>Pore size <strong>and spread</strong> without SEM. Measured by
+TOC</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>MgSO₄</td>
+<td>2,000 mg/L, 10 bar</td>
+<td>Nanofiltration-level screen</td>
+</tr>
+<tr>
+<td>T5</td>
+<td>NaCl, brackish</td>
+<td>2,000 mg/L, 15.5 bar</td>
+<td>First salt gate</td>
+</tr>
+<tr>
+<td>T6</td>
+<td>NaCl, seawater</td>
+<td>32,000 mg/L, 55 bar, 25 °C, then 5 °C</td>
+<td><strong>The Phase 0 number</strong></td>
+</tr>
+<tr>
+<td>T7</td>
+<td>Stir-speed sweep</td>
+<td>T6 at 300 / 600 / 900 rpm</td>
+<td>Corrects for salt buildup at the membrane, giving the true
+rejection</td>
+</tr>
+<tr>
+<td>T8</td>
+<td>Hold</td>
+<td>55 bar, 100 h</td>
+<td>Drift and creep</td>
+</tr>
+<tr>
+<td>T9</td>
+<td>Pressure cycling</td>
+<td>0 ↔︎ 55 bar, 1,000 cycles</td>
+<td>Cracking in the brittle AAO</td>
+</tr>
+<tr>
+<td>T10</td>
+<td>Soak</td>
+<td>Artificial seawater, 30 days, at 5 °C and 25 °C. ICP for Al</td>
+<td>Whether AAO dissolves or turns to boehmite</td>
+</tr>
+<tr>
+<td>T11</td>
+<td>Post-mortem</td>
+<td>SEM cross-section on pass and fail coupons</td>
+<td>Why it passed or failed</td>
+</tr>
+</tbody>
+</table>
+<p>Each condition runs on at least 3 coupons. Report the mean and the
+worst. <strong>Only the worst coupon counts toward a gate.</strong></p>
+<hr />
+<h2 id="7-experiment-matrix-and-gates">7. Experiment matrix and
+gates</h2>
+<h3 id="71-matrix-round-1">7.1 Matrix (round 1)</h3>
+<table>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Levels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Starting AAO</td>
+<td>2–4 nm, 5 nm, 10 nm</td>
+</tr>
+<tr>
+<td>ALD Al₂O₃ thickness</td>
+<td>Aim the bulk at 3 nm, 2 nm</td>
+</tr>
+<tr>
+<td>Carbon CVD time</td>
+<td>short / medium</td>
+</tr>
+<tr>
+<td>Self-sizing finish</td>
+<td>none, counter-diffusion, flow-through</td>
+</tr>
+</tbody>
+</table>
+<p>That's 3 × 2 × 2 × 3 = 36 recipes × 3 coupons = <strong>108
+coupons</strong>, plus about 20 controls and about 15 fallback (F)
+coupons. Run the T1 gas test after each step to drop dead recipes early.
+Most recipes should be cut before the salt tests.</p>
+<h3 id="72-gates">7.2 Gates</h3>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Pass condition</th>
+<th>If it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>G0 Rig</strong></td>
+<td>P coupons read 99.5–99.8% NaCl at T6. N coupons read under 5%</td>
+<td>Fix the rig before testing anything else</td>
+</tr>
+<tr>
+<td><strong>G1 Narrowing</strong></td>
+<td>T1 shows sub-nm behaviour and T3 shows raffinose ≥ 90% rejected,
+glucose ≥ 50%</td>
+<td>Adjust the ALD/CVD recipe</td>
+</tr>
+<tr>
+<td><strong>G2 Brackish</strong></td>
+<td>T5 ≥ 95% NaCl at ≥ 1 LMH/bar</td>
+<td>Pore spread is too wide. Focus on the finish step</td>
+</tr>
+<tr>
+<td><strong>G3 Seawater</strong></td>
+<td>T6/T7 ≥ 99.0% NaCl at ≥ 1.5 LMH/bar on the <strong>worst</strong> of
+3</td>
+<td>See §7.3</td>
+</tr>
+<tr>
+<td><strong>G4 Durability</strong></td>
+<td>T8–T10: rejection drops &lt; 0.5 points, no cracks, Al leaching
+flat</td>
+<td>Change the protective coat or support design</td>
+</tr>
+</tbody>
+</table>
+<h3 id="73-stop-or-pivot-rules-decided-now-before-results-are-in">7.3
+Stop or pivot rules (decided now, before results are in)</h3>
+<ul>
+<li><strong>After 2 full rounds, best R1 coupon under 90% NaCl at
+T6:</strong> the AAO + plating route can't control the spread. Pivot to
+option 3 (fixed-size plugs), or keep AAO only as the support for F.</li>
+<li><strong>R1 passes rejection but permeance is under 1
+LMH/bar:</strong> the carbon gives size control but no fast flow. It is
+still a robust ceramic membrane, which may have value, but not the 3×
+claim.</li>
+<li><strong>F passes and R1 doesn't:</strong> a ceramic-supported
+polyamide membrane is a real but smaller result. It is not new
+chemistry.</li>
+<li><strong>R1 reaches 80–98%:</strong> that range is useful for sulfate
+removal or brackish water even if seawater RO fails. Record it as a
+separate result.</li>
+</ul>
+<hr />
+<h2 id="8-after-phase-0-only-if-g3-passes">8. After Phase 0, only if G3
+passes</h2>
+<ol type="1">
+<li>Crossflow cell confirmation (CF042-type).</li>
+<li>Custom AAO (two-step anodizing, per the v0.1 guide §4) to get bigger
+tiles and a narrower spread.</li>
+<li>Bonding to the ceramic carrier, and the §17 support lattice at 70
+bar.</li>
+<li>Cu₂O glaze. Decide first whether the glaze sits only on the frame or
+covers the active face. The v0.1 stack is unclear on this. Bench-test
+copper release against 7–10 µg/cm²/day, and Cu²⁺ interaction with the
+carbon.</li>
+<li>Curved and cylindrical tiles for the pod face.</li>
+</ol>
+<hr />
+<h2 id="9-safety">9. Safety</h2>
+<ul>
+<li><strong>The 55–69 bar gas-pressurized cell stores real
+energy.</strong> Fill it nearly full with liquid so there is little gas
+headspace, fit a relief valve below the cell rating, and keep a blast
+shield or cage in place every time it's under pressure. Never open the
+cell under pressure.</li>
+<li><strong>ALD and CVD at a facility only.</strong> TMA (the ALD
+precursor) ignites on contact with air. Acetylene and hydrogen at
+600–800 °C need gas monitoring and interlocks.</li>
+<li>Nanomaterial dust (carbon, AAO fragments): handle wet, use a
+respirator for any dry scraping.</li>
+<li>Copper waste (glaze work, Phase 1): collect it and don't pour it
+down the drain.</li>
+</ul>
+<hr />
+<h2 id="10-rough-budget-and-time-estimates-quote-everything">10. Rough
+budget and time (estimates; quote everything)</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AAO discs (~150, mixed grades)</td>
+<td>$3k–15k (the 10 nm grade is the costly one)</td>
+</tr>
+<tr>
+<td>Test rig (§5)</td>
+<td>$5k–10k</td>
+</tr>
+<tr>
+<td>Facility time: ALD, CVD, SEM (about 40–80 h plus runs)</td>
+<td>$3k–12k</td>
+</tr>
+<tr>
+<td>Contract analysis (TOC, ICP, about 150 samples)</td>
+<td>$3k–8k</td>
+</tr>
+<tr>
+<td>Controls, chemicals, gases</td>
+<td>$1k–3k</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>about $15k–50k</strong></td>
+</tr>
+<tr>
+<td>Time</td>
+<td>about 4–6 months, with ALD/CVD access as the bottleneck</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="11-open-decisions">11. Open decisions</h2>
+<ol type="1">
+<li><strong>Facility partner.</strong> ALD and CVD need a university
+nanofab or a contract lab. Some facilities require an academic
+collaborator. Pick one near you and ask for external rates.</li>
+<li><strong>IP:</strong> this design is published openly under CC BY 4.0
+as a defensive publication. Anyone may use it with credit to the
+designer.</li>
+<li><strong>Fallback group (F): yes or no.</strong> Recommended yes.
+It's cheap and tells you whether the AAO support survives regardless of
+R1.</li>
+<li><strong>Smallest AAO first:</strong> order samples of the 2–4 nm and
+5 nm grades before committing to the full matrix.</li>
+</ol>
+<hr />
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Elam et al., ALD in AAO (Chem. Mater. 2003; J. Nanomater. 2006): <a
+href="https://experts.colorado.edu/display/pubid_31347">https://experts.colorado.edu/display/pubid_31347</a>,
+exposure-time method in <a
+href="https://uspto.report/patent/grant/8,518,845">https://uspto.report/patent/grant/8,518,845</a></li>
+<li>ALD for membranes review: <a
+href="https://hal.umontpellier.fr/hal-01954940v1/file/Chemistry%20of%20Materials%202018,%2030,%207368-7390.pdf">https://hal.umontpellier.fr/hal-01954940v1/file/Chemistry%20of%20Materials%202018,%2030,%207368-7390.pdf</a></li>
+<li>Ceramic thin-film composite, ALD on AAO, sub-nm sieving (Nat.
+Commun. 2023): <a
+href="https://www.nature.com/articles/s41467-023-42495-w">https://www.nature.com/articles/s41467-023-42495-w</a></li>
+<li>MLD TiO₂ NF on AAO, NaCl ~28%: <a
+href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11033860">https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11033860</a></li>
+<li>AAO liquid permeation and stability, carbon coat stabilizes: <a
+href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5355881/">https://pmc.ncbi.nlm.nih.gov/articles/PMC5355881/</a></li>
+<li>Template CVD carbon in AAO: <a
+href="https://www.sciencedirect.com/science/article/abs/pii/S0008622314007489">https://www.sciencedirect.com/science/article/abs/pii/S0008622314007489</a>,
+<a
+href="https://www.sciencedirect.com/science/article/abs/pii/S138718110700460X">https://www.sciencedirect.com/science/article/abs/pii/S138718110700460X</a>,
+<a
+href="https://www.researchgate.net/publication/226404921">https://www.researchgate.net/publication/226404921</a></li>
+<li>AAO-CNT structure and defects review: <a
+href="https://link.springer.com/content/pdf/10.1007/s11434-011-4892-2.pdf">https://link.springer.com/content/pdf/10.1007/s11434-011-4892-2.pdf</a></li>
+<li>Fluid flow in CNTs and nanopipes (amorphous template walls): <a
+href="https://www.researchgate.net/publication/51427577_Fluid_flow_in_carbon_nanotubes_and_nanopipes">https://www.researchgate.net/publication/51427577_Fluid_flow_in_carbon_nanotubes_and_nanopipes</a></li>
+<li>Holt et al. 2006, sub-2 nm CNT fast transport: <a
+href="https://meetings.aps.org/Meeting/MAR06/Session/Y18.12">https://meetings.aps.org/Meeting/MAR06/Session/Y18.12</a></li>
+<li>CNT porins (Tunuguntla 2017; 2020 follow-up): <a
+href="https://www.pubmed.gov/28839070/">https://www.pubmed.gov/28839070/</a>,
+<a
+href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7494338">https://pmc.ncbi.nlm.nih.gov/articles/PMC7494338</a></li>
+<li>Fornasiero 2008, ion exclusion by sub-2 nm CNTs: <a
+href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2582302">https://pmc.ncbi.nlm.nih.gov/articles/PMC2582302</a></li>
+<li>VACNT desalination review (Membranes 2020): <a
+href="https://doi.org/10.3390/membranes10100273">https://doi.org/10.3390/membranes10100273</a></li>
+<li>Inorganic RO membranes (zeolite, silica): <a
+href="https://www.mdpi.com/1996-1944/11/1/74">https://www.mdpi.com/1996-1944/11/1/74</a>,
+<a
+href="https://doi.org/10.3390/membranes10020027">https://doi.org/10.3390/membranes10020027</a></li>
+<li>Counter-diffusion CVD: <a
+href="https://doi.org/10.3390/membranes12020102">https://doi.org/10.3390/membranes12020102</a></li>
+<li>AAO hydration and sealing: <a
+href="https://psec.uchicago.edu/Papers/Chemical_Reviews_Anodic_oxide_films_on_aluminum.pdf">https://psec.uchicago.edu/Papers/Chemical_Reviews_Anodic_oxide_films_on_aluminum.pdf</a>,
+<a
+href="https://link.springer.com/article/10.1007/BF02699038">https://link.springer.com/article/10.1007/BF02699038</a></li>
+<li>AAO mechanical properties: <a
+href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2493467">https://pmc.ncbi.nlm.nih.gov/articles/PMC2493467</a></li>
+<li>AAO discs: <a
+href="https://www.2spi.com/category/isotropic-20">https://www.2spi.com/category/isotropic-20</a>,
+<a
+href="https://2spi.com/item/aaoa225-ca">https://2spi.com/item/aaoa225-ca</a>,
+<a
+href="https://www.cytivalifesciences.com/en/us/products/items/whatman-anopore-inorganic-membranes-p-05830">https://www.cytivalifesciences.com/en/us/products/items/whatman-anopore-inorganic-membranes-p-05830</a></li>
+<li>HP4750 stirred cell: <a
+href="https://www.sterlitech.com/faqs/hp4750-stirred-cell">https://www.sterlitech.com/faqs/hp4750-stirred-cell</a></li>
+<li>ASTM D4194 (RO/NF device test methods): <a
+href="https://store.astm.org/d4194-23.html">https://store.astm.org/d4194-23.html</a></li>
+<li>Stirred cell vs crossflow: <a
+href="https://repository.lboro.ac.uk/articles/Evaluation_and_comparison_of_protein_ultrafiltration_test_results_dead-end_stirred_cell_compared_with_a_cross-flow_system/9241853">https://repository.lboro.ac.uk/articles/Evaluation_and_comparison_of_protein_ultrafiltration_test_results_dead-end_stirred_cell_compared_with_a_cross-flow_system/9241853</a></li>
+<li>Copper release thresholds: <a
+href="https://research.chalmers.se/publication/519111/file/519111_Fulltext.pdf">https://research.chalmers.se/publication/519111/file/519111_Fulltext.pdf</a>,
+<a
+href="https://www.iso.org/standard/42868.html">https://www.iso.org/standard/42868.html</a></li>
+<li>Facility rates: <a
+href="https://www.bc.edu/bc-web/research/sites/vice-provost-for-research/about/research-facilities/cleanroom.html">https://www.bc.edu/bc-web/research/sites/vice-provost-for-research/about/research-facilities/cleanroom.html</a>,
+<a
+href="https://nrf.aux.eng.ufl.edu/ccb/resource.asp?id=9">https://nrf.aux.eng.ufl.edu/ccb/resource.asp?id=9</a></li>
+</ul>
+</main>

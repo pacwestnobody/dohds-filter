@@ -1,0 +1,416 @@
+<title>Deep-Ocean Ceramic Membrane</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column for a technical paper; wide tables scroll inside themselves */
+:root { --bg:#f4f6f7; --fg:#17212b; --muted:#5a6670; --line:#c7d0d6; --panel:#ffffff; --accent:#13808c; --warn:#b8761f;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#10161b; --fg:#e2e8ed; --muted:#94a1ac; --line:#2b353e; --panel:#161e25; --accent:#43b9c6; --warn:#e3a650; color-scheme:dark } }
+:root[data-theme="dark"] { --bg:#10161b; --fg:#e2e8ed; --muted:#94a1ac; --line:#2b353e; --panel:#161e25; --accent:#43b9c6; --warn:#e3a650; color-scheme:dark }
+body { background:var(--bg); color:var(--fg); font-family:var(--font-body); font-size:16px; line-height:1.6; }
+main { max-width:860px; margin:0 auto; padding-block:40px 72px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size:clamp(28px,4.4vw,40px); line-height:1.15; font-weight:600; margin:0 0 .3em; text-wrap:balance; }
+h2 { font-size:22px; font-weight:600; margin:2.2em 0 .6em; padding-top:.8em; border-top:1px solid var(--line); text-wrap:balance; }
+h3 { font-size:17px; font-weight:600; margin:1.6em 0 .4em; }
+p, li { max-width:70ch; }
+a { color:var(--accent); }
+strong { font-weight:600; }
+code { font-family:var(--font-mono); font-size:.88em; background:var(--panel); border:1px solid var(--line); border-radius:3px; padding:0 4px; }
+blockquote { margin:1.2em 0; padding:12px 16px; border:1px solid var(--warn); border-radius:4px; background:var(--panel); }
+blockquote p { margin:0; }
+hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
+table { display:block; overflow-x:auto; border-collapse:collapse; margin:1em 0; font-size:14px; font-variant-numeric:tabular-nums; max-width:100%; }
+th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+@media print { main { max-width:none; padding:0 } table { display:table; font-size:11px } h2 { break-after:avoid } tr { break-inside:avoid } }
+th { font-weight:500; color:var(--muted); font-size:12.5px; letter-spacing:.03em; text-transform:uppercase; white-space:nowrap; }
+</style>
+<main>
+<h1 id="a-ceramic-membrane-for-deep-ocean-desalination">A Ceramic
+Membrane for Deep-Ocean Desalination</h1>
+<p><strong>Concept and Phase 0 plan</strong></p>
+<p>Kyle Miller · December 2026 · Version 1.0 · © 2026 Kyle Miller,
+licensed CC BY 4.0</p>
+<blockquote>
+<p><strong>Status.</strong> This is a concept with a test plan. It is
+not a demonstrated technology. No membrane has been made or tested yet.
+Performance figures marked <em>projected</em> assume the Phase 0 targets
+in §6 are met.</p>
+</blockquote>
+<hr />
+<h2 id="summary">Summary</h2>
+<p>Reverse osmosis (RO) makes most of the world's desalinated seawater.
+It runs on polymer membranes that need high-pressure pumps, foul over
+time, and are replaced every few years. A new group of projects puts RO
+membranes on the seabed, where the ocean supplies the pressure. These
+projects project 30–50% energy savings over plants on land, and the
+first one has started producing water in Norway.</p>
+<p>This paper proposes a <strong>ceramic membrane</strong> for that
+setting:</p>
+<ul>
+<li>The base is a thin disc of anodic aluminum oxide (AAO), a ceramic
+full of straight, uniform pores.</li>
+<li>The pores are narrowed by atomic layer deposition (ALD) of alumina,
+then lined with a thin layer of carbon.</li>
+<li>A final self-sizing step closes the pore mouths to about 0.8 nm.
+That is small enough to pass water molecules and block the hydrated
+sodium and chloride ions in seawater.</li>
+</ul>
+<p>Membrane tiles sit on a porous alumina support and are serviced at
+the surface.</p>
+<p>Every step of this route has been shown separately in published
+research. As far as we found, nobody has combined them into a membrane
+that rejects seawater salt. Our modelling shows why: coatings that add
+the same thickness to every pore leave the <strong>spread in pore
+size</strong> unchanged, and a small number of oversized pores is enough
+to let salt through. Making the final step self-sizing is the central
+technical bet.</p>
+<p><strong>Phase 0</strong> is a bench program of 4–6 months and about
+$15k–50k. It tests that bet on coin-sized discs, with pass/fail
+checkpoints and stop rules set in advance. It answers one question: can
+a carbon-lined AAO disc reject at least 99% of the salt in seawater at a
+useful flow, and survive seawater pressure?</p>
+<hr />
+<h2 id="1-the-problem">1. The problem</h2>
+<h3 id="11-desalination-energy">1.1 Desalination energy</h3>
+<p>Seawater RO pushes water through a membrane against the osmotic
+pressure of the salt, about 27 bar for ordinary seawater. Modern plants
+use roughly 3 kWh per cubic meter, most of it in high-pressure pumps,
+even with energy recovery. Energy is the largest running cost.</p>
+<h3 id="12-deep-ocean-ro">1.2 Deep-ocean RO</h3>
+<p>At about 300 m and deeper, the ocean is at or above the pressure an
+RO membrane needs. Placing membranes there removes the high-pressure
+feed pumps, the seawater intake and pretreatment, and the concentrated
+brine outfall. Brine stays at depth and disperses in the currents.</p>
+<p>The cost moves rather than disappearing. The fresh water comes out of
+the membrane at low pressure and must be <strong>pumped up</strong> to
+the surface. That lift takes about 1–1.5 kWh/m³. No membrane can avoid
+it, because the osmotic pressure of seawater sets the floor. What deep
+RO saves is the energy wasted pumping brine and pretreating the intake.
+Developers working on this (Flocean, OceanWell and Waterise) project
+30–50% energy savings, and Flocean has reported first water from a plant
+at about 500 m depth in Norway.</p>
+<h3 id="13-why-a-different-membrane">1.3 Why a different membrane</h3>
+<p>Deep-ocean RO currently uses standard polymer membrane elements. A
+membrane designed for this setting would ideally have:</p>
+<ul>
+<li><strong>No high-pressure housing.</strong> The membrane is loaded in
+compression against a solid support, which ceramics handle best.</li>
+<li><strong>Long service life with refinishing at the surface.</strong>
+Inorganic materials can be cleaned and refinished in ways polymers
+cannot.</li>
+<li><strong>Higher water permeance.</strong> Each extra liter per square
+meter means fewer membrane modules on the seabed, and module count
+drives cost offshore.</li>
+<li><strong>Defined pore geometry.</strong> That allows rejection by
+size, not by the chemistry of a dense polymer film.</li>
+</ul>
+<hr />
+<h2 id="2-the-concept">2. The concept</h2>
+<h3 id="21-pore-structure">2.1 Pore structure</h3>
+<p>AAO forms when aluminum is anodized: a hexagonal array of straight
+pores, available commercially with diameters from about 2 nm to 200 nm.
+The proposed route narrows those pores in four steps:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Process</th>
+<th>Pore diameter (5 nm start)</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>AAO as made or bought</td>
+<td>about 5 nm</td>
+<td>Straight, parallel pores; mechanical base</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ALD alumina, about 11 cycles</td>
+<td>about 2.5 nm</td>
+<td>Even, controlled bulk narrowing</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Carbon lining by chemical vapor deposition (CVD), ≤ 600 °C</td>
+<td>about 1.5 nm</td>
+<td>Carbon pore wall; protects AAO from dissolving in water</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Self-sizing finish at the pore mouth</td>
+<td>about 0.7–0.8 nm</td>
+<td>Salt rejection</td>
+</tr>
+</tbody>
+</table>
+<p>A hydrated sodium ion is about 0.72 nm across and a water molecule
+about 0.28 nm. A 0.7–0.8 nm mouth is meant to let water through and
+block salt by size.</p>
+<p>The carbon lining comes from published work on carbon nanotubes.
+Tubes narrower than 2 nm have carried water hundreds to thousands of
+times faster than classical flow theory predicts. Tubes 0.8 nm across
+have rejected chloride about as well as commercial membranes. Whether a
+thin carbon lining inside alumina keeps any of that flow advantage is an
+open question (§5).</p>
+<h3 id="22-the-tile">2.2 The tile</h3>
+<p>The AAO does not span open space. At 55 bar across the membrane, a
+100 µm AAO sheet spanning a 4 mm gap would be stressed to about 1,650
+MPa, far beyond what it can take. Instead, each tile is a stack, from
+the seawater side in:</p>
+<ol type="1">
+<li><strong>Carbon-lined AAO, 50 µm.</strong> The selective layer,
+facing the seawater.</li>
+<li><strong>Fine alumina seat layer.</strong> Gives the AAO a flat,
+fine-pored surface to rest on.</li>
+<li><strong>Porous alumina support, 2 mm.</strong> Carries the load.
+About 5 MPa at 70 bar, a factor of safety of about 8.</li>
+<li><strong>Dense alumina ribs, 4 mm apart.</strong> The channels
+between them carry the fresh water away.</li>
+<li><strong>Dense frame.</strong> Takes the edge seal and O-rings.</li>
+</ol>
+<p>Seawater pressure pushes the AAO onto its support, so the brittle
+layer is only ever in compression. There is no copper on the tile.
+Antifouling copper glaze goes on separate guard parts nearby, because
+glaze firing and carbon processing can't share a part (details in the
+engineering report).</p>
+<h3 id="23-fitting-tiles-into-a-pod">2.3 Fitting tiles into a pod</h3>
+<p>The design uses sealed pods 14 in across and 60 in long that mount on
+a seabed structure and come up to the surface for service. Two layouts
+were sized:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>A: tiles on the pod's outer wall</th>
+<th>B: spinning disc stack inside the pod</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Membrane area per pod</td>
+<td>1.16 m²</td>
+<td>16.5 m²</td>
+</tr>
+<tr>
+<td>Fresh water per pod, <em>projected</em></td>
+<td>1.3 m³/day</td>
+<td>18.8 m³/day</td>
+</tr>
+<tr>
+<td>How salt buildup at the face is cleared</td>
+<td>Pod spins or a sweep blade passes</td>
+<td>The stack spins</td>
+</tr>
+<tr>
+<td>Main added risk</td>
+<td>None significant</td>
+<td>One rotary seal per pod</td>
+</tr>
+</tbody>
+</table>
+<p>The projections assume 3 L/m²/h per bar of permeance (about 2–3×
+today's seawater membranes), 55 bar across the membrane, and 5 °C water.
+Option B gets 14× the membrane area in the same pod and is the
+recommended layout. Both are driven by seawater-hydraulic motors fed
+from a central pump, so no oil is used at depth.</p>
+<hr />
+<h2 id="3-why-this-might-matter-beyond-deep-ro">3. Why this might matter
+beyond deep RO</h2>
+<p>If the membrane works, it is a ceramic RO membrane with defined
+pores. That could also matter on land:</p>
+<ul>
+<li><strong>Seawater and brackish-water RO plants</strong> on land,
+which already exist by the thousand.</li>
+<li><strong>Sulfate removal and nanofiltration</strong>, where partial
+salt rejection (80–98%) is already useful.</li>
+<li><strong>Harsh feeds</strong> (hot, solvent-bearing or abrasive)
+where polymer membranes degrade.</li>
+</ul>
+<p>The deep-ocean application is the most demanding target, but it isn't
+the only one.</p>
+<hr />
+<h2 id="4-what-is-known">4. What is known</h2>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Status in published work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AAO discs, 2–200 nm pores</td>
+<td>Commercial products</td>
+</tr>
+<tr>
+<td>ALD narrowing of AAO pores</td>
+<td>Demonstrated (for example 40 nm to 10 nm through 70 µm long
+pores)</td>
+</tr>
+<tr>
+<td>Carbon lining of AAO by CVD</td>
+<td>Demonstrated. The lining narrows pores and protects AAO in
+water</td>
+</tr>
+<tr>
+<td>Water flow in sub-2 nm carbon nanotubes</td>
+<td>Demonstrated at lab scale, far above classical prediction</td>
+</tr>
+<tr>
+<td>Salt rejection by 0.8 nm carbon nanotube pores</td>
+<td>Demonstrated in lipid membranes (CNT porins)</td>
+</tr>
+<tr>
+<td>Self-limiting deposition that closes pores to a set size</td>
+<td>Demonstrated for gas-separation silica membranes</td>
+</tr>
+<tr>
+<td>Ceramic membrane with ≥ 99% seawater NaCl rejection</td>
+<td><strong>Not demonstrated.</strong> Zeolite and silica membranes have
+reached about 77–93% under milder conditions; an ALD-type layer on AAO
+reached about 30%</td>
+</tr>
+<tr>
+<td>AAO durability over years in seawater</td>
+<td><strong>Unknown</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-main-risks">5. Main risks</h2>
+<ol type="1">
+<li><strong>Pore spread.</strong> The final pores must match to within
+about 0.07 nm (1 sd) to reach 99% rejection. Coatings that add the same
+thickness everywhere can't achieve that from any AAO on the market (best
+modelled case: about 79%). A self-sizing final step is required and has
+not been demonstrated for this use.</li>
+<li><strong>Flow advantage may not survive.</strong> Carbon deposited
+inside a template is often disordered, not smooth graphite. The membrane
+may reject salt without flowing faster than polymer membranes.</li>
+<li><strong>Brittleness and long-term chemistry.</strong> AAO is brittle
+and can turn to boehmite in warm water. The carbon lining and the
+compressive support address both, but there is no long-term data.</li>
+<li><strong>Manufacturing scale.</strong> A 54 MGD plant (option B,
+10,800 pods) would need about 45 million tiles. Phase 0 says nothing
+about cost at that scale.</li>
+<li><strong>System economics.</strong> Deep-ocean RO still pays about
+1–1.5 kWh/m³ to lift the fresh water. A better membrane reduces the
+number of modules, not that floor.</li>
+</ol>
+<hr />
+<h2 id="6-phase-0-plan">6. Phase 0 plan</h2>
+<p><strong>Question:</strong> can a carbon-lined AAO disc reject ≥ 99%
+NaCl at seawater strength (32,000 mg/L, 55 bar) at ≥ 1.5 L/m²/h per bar,
+and survive 70 bar?</p>
+<p><strong>Method:</strong></p>
+<ul>
+<li><strong>Discs:</strong> commercial AAO, 25 mm.</li>
+<li><strong>Processing:</strong> ALD and carbon CVD at a shared
+university facility. About 36 recipes, three discs each.</li>
+<li><strong>Controls:</strong> a commercial seawater RO membrane
+(positive) and bare AAO (negative).</li>
+<li><strong>Testing:</strong> a 69 bar stirred test cell. Gas flow is
+checked after every process step, so failing recipes are dropped before
+the expensive salt tests.</li>
+</ul>
+<p><strong>Checkpoints:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G0 Rig works</td>
+<td>Commercial membrane reads 99.5–99.8% NaCl</td>
+</tr>
+<tr>
+<td>G1 Pores narrowed</td>
+<td>Gas and neutral-solute tests show sub-nm pores</td>
+</tr>
+<tr>
+<td>G2 Brackish water</td>
+<td>≥ 95% NaCl at 2,000 mg/L</td>
+</tr>
+<tr>
+<td>G3 Seawater</td>
+<td>≥ 99.0% NaCl at ≥ 1.5 L/m²/h/bar, on the <strong>worst</strong> of
+three discs</td>
+</tr>
+<tr>
+<td>G4 Durability</td>
+<td>100 h at pressure, 1,000 pressure cycles, 30-day seawater soak with
+no loss</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Stop rules, set in advance:</strong></p>
+<ul>
+<li><strong>No disc reaches 90% after two rounds:</strong> pivot. Either
+seal the pores with fixed-size plugs, or use AAO only as a support for
+conventional chemistry.</li>
+<li><strong>Salt rejection passes but the flow advantage
+doesn't:</strong> record it as a durable ceramic membrane, without the
+speed claim.</li>
+<li><strong>80–98% rejection:</strong> record it as a nanofiltration
+result. That range is useful in other markets.</li>
+</ul>
+<p><strong>Budget and time:</strong> about $15k–50k and 4–6 months, set
+mainly by access to ALD and CVD tools.</p>
+<hr />
+<h2 id="7-after-phase-0">7. After Phase 0</h2>
+<p>If Phase 0 passes:</p>
+<ol type="1">
+<li>Confirm the result in a crossflow test cell.</li>
+<li>Make larger custom AAO tiles.</li>
+<li>Qualify the full ceramic tile at 70 bar.</li>
+<li>Build and test one pod in a pressure tank.</li>
+<li>Put one pod at sea on a test frame for six months.</li>
+</ol>
+<p>Each step has its own pass criteria in the engineering report.</p>
+<hr />
+<h2 id="8-what-this-project-needs-now">8. What this project needs
+now</h2>
+<ul>
+<li><strong>A facility partner</strong> with ALD and CVD tools and an
+external-user program.</li>
+<li><strong>Phase 0 funding</strong> of about $15k–50k.</li>
+<li><strong>Membrane-testing advice</strong> from an academic or
+industrial RO lab, to check the protocol before discs are made.</li>
+</ul>
+<hr />
+<h2 id="references">References</h2>
+<ol type="1">
+<li>Elam, J. W. et al. Conformal coating on ultrahigh-aspect-ratio
+nanopores of anodic alumina by atomic layer deposition. <em>Chem.
+Mater.</em> 15, 3507 (2003).</li>
+<li>Holt, J. K. et al. Fast mass transport through sub-2-nanometer
+carbon nanotubes. <em>Science</em> 312, 1034 (2006).</li>
+<li>Fornasiero, F. et al. Ion exclusion by sub-2-nm carbon nanotube
+pores. <em>PNAS</em> 105, 17250 (2008).</li>
+<li>Tunuguntla, R. H. et al. Enhanced water permeability and tunable ion
+selectivity in subnanometer carbon nanotube porins. <em>Science</em>
+357, 792 (2017).</li>
+<li>Liquid permeation and chemical stability of anodic alumina
+membranes. <em>Beilstein J. Nanotechnol.</em> 8, 561 (2017).</li>
+<li>Ceramic thin-film composite membranes with tunable subnanometer
+pores for molecular sieving. <em>Nat. Commun.</em> (2023).</li>
+<li>Vertically aligned carbon nanotube membranes: water purification and
+beyond. <em>Membranes</em> 10, 273 (2020).</li>
+<li>Inorganic membranes: preparation and application for water treatment
+and desalination. <em>Materials</em> 11, 74 (2018).</li>
+<li>TechCrunch, "A new wave of desalination startups argues that deeper
+is better," 10 Dec 2024; Flocean first-water release, Business Wire
+(2026).</li>
+</ol>
+<p>Supporting files in this record: <em>DOHDS Filter: Engineering Design
+and Manufacturing Report</em> (DF-ER-001), the Phase 0 test plan, the
+concept drawings, and the calculation scripts
+(<code>tools/pore_spread.py</code>,
+<code>tools/spec_calcs.py</code>).</p>
+</main>
