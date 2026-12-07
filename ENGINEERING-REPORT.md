@@ -1,6 +1,6 @@
 # DOHDS Filter: Engineering Design and Manufacturing Report
 
-Doc no. DF-ER-001 · Rev A · 2026-12-06 · Designer: Kyle Miller · © 2026 Kyle Miller, licensed CC BY 4.0
+Doc no. DF-ER-001 · Rev A · 2026-12-06 · Designer: Kyle Miller · DOI [10.5281/zenodo.24918579](https://doi.org/10.5281/zenodo.24918579) · © 2026 Kyle Miller, licensed CC BY 4.0
 
 > **Status: concept design.** No hardware exists. §4–§9 describe the design and manufacturing route **if Phase 0 passes**. Values marked *(est.)* are engineering estimates. Values marked *(verify)* need vendor data or measurement. Calculations are in `tools/spec_calcs.py` and `tools/pore_spread.py`, with their outputs alongside.
 

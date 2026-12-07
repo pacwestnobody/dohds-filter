@@ -1,6 +1,6 @@
 # DOHDS filter: Phase 0 concept design and test plan
 
-Designer: Kyle Miller. 2026-12-06. © 2026 Kyle Miller, licensed CC BY 4.0. Scope: **the membrane only.** No plant, pods, rings or pipeline.
+Designer: Kyle Miller. 2026-12-06. DOI [10.5281/zenodo.24918579](https://doi.org/10.5281/zenodo.24918579). © 2026 Kyle Miller, licensed CC BY 4.0. Scope: **the membrane only.** No plant, pods, rings or pipeline.
 
 Source design: the designer's manufacturing guide v0.1 (1 Sep 2025, unpublished draft). The route: take AAO (anodic aluminum oxide), narrow the pores by plating them (ALD), then line them with carbon so the inner diameter reaches a salt-rejecting size.
 

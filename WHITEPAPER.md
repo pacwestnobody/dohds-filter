@@ -2,7 +2,7 @@
 
 **Concept and Phase 0 plan**
 
-Kyle Miller · December 2026 · Version 1.0 · © 2026 Kyle Miller, licensed CC BY 4.0
+Kyle Miller · December 2026 · Version 1.0 · DOI [10.5281/zenodo.24918579](https://doi.org/10.5281/zenodo.24918579) · © 2026 Kyle Miller, licensed CC BY 4.0
 
 > **Status.** This is a concept with a test plan. It is not a demonstrated technology. No membrane has been made or tested yet. Performance figures marked *projected* assume the Phase 0 targets in §6 are met.
 

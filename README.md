@@ -1,5 +1,7 @@
 # DOHDS filter: a ceramic membrane for deep-ocean desalination
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24918579.svg)](https://doi.org/10.5281/zenodo.24918579)
+
 **Designer: Kyle Miller** · Concept design, December 2026 · Licensed [CC BY 4.0](LICENSE)
 
 > **Status: concept and test plan only.** No membrane has been made or tested yet. All performance figures are projections that assume the Phase 0 targets are met.
@@ -39,3 +41,7 @@ The outputs are saved in `model-output.txt` and `spec-calcs-output.txt`. `tools/
 You may use, adapt and build on this design for any purpose, including commercial work, provided you credit **Kyle Miller** as the designer (CC BY 4.0). It is published openly as a defensive publication.
 
 If you test any part of it, I'd like to hear the results, good or bad.
+
+## How to cite
+
+Miller, K. (2026). *A Ceramic Membrane for Deep-Ocean Desalination: Concept Design, Engineering Report and Phase 0 Test Plan* (Version 1.0). Zenodo. https://doi.org/10.5281/zenodo.24918579
